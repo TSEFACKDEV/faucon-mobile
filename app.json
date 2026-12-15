@@ -2,7 +2,7 @@
   "expo": {
     "name": "FAUCON",
     "slug": "faucon",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/logo/falcon-icon.png",
     "ios": {
