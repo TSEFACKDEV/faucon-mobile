@@ -5,6 +5,7 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../constants/colors';
+import { Fonts } from '../theme/typography';
 import { useVehicleStore } from '../store/vehicleStore';
 import { useI18n } from '../i18n';
 import AddDeviceFromProfileScreen from '../screens/profile/AddDeviceFromProfileScreen'
@@ -91,8 +92,9 @@ const TabNavigator = () => {
         },
         tabBarLabel: t(TAB_KEYS[route.name] ?? route.name),
         tabBarLabelStyle: {
-          fontSize:   10.5,
-          fontWeight: '600',
+          fontFamily: Fonts.monoMedium,
+          fontSize:   9.5,
+          letterSpacing: 0.3,
         },
         tabBarItemStyle: {
           paddingHorizontal: 2, // évite toute coupure sur "Dispositifs"

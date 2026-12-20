@@ -5,24 +5,22 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Colors, Gradients } from '../../constants/colors';
-import { GlowShadow } from '../../theme/shadows';
-import BrandBar from '../../components/ui/BrandBar';
-import Card from '../../components/ui/Card';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Colors } from '../../constants/colors';
+import { Fonts } from '../../theme/typography';
 import { useAuthStore } from '../../store/authStore';
-import { useVehicleStore } from '../../store/vehicleStore';
 import { disconnectSocket } from '../../services/socketClient';
 import { useToastStore } from '../../store/toastStore';
 import { useI18n } from '../../i18n';
 import { RootStackParamList } from '../../navigation/MainNavigator';
+import LanguageSwitch from '../../components/ui/LanguageSwitch';
 
 interface SettingRowProps {
-  icon:       keyof typeof Ionicons.glyphMap;
-  label:      string;
-  onPress?:   () => void;
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress?: () => void;
   rightElement?: React.ReactNode;
-  danger?:    boolean;
+  danger?: boolean;
 }
 
 const SettingRow = ({ icon, label, onPress, rightElement, danger }: SettingRowProps) => (
@@ -30,28 +28,26 @@ const SettingRow = ({ icon, label, onPress, rightElement, danger }: SettingRowPr
     style={styles.settingRow}
     onPress={onPress}
     disabled={!onPress && !rightElement}
+    activeOpacity={0.7}
   >
-    <View style={[styles.settingIcon, danger && styles.settingIconDanger]}>
-      <Ionicons name={icon} size={18} color={danger ? Colors.danger : Colors.primary} />
+    <View style={styles.settingIcon}>
+      <Ionicons name={icon} size={17} color={danger ? Colors.dangerStrong : Colors.primary} />
     </View>
-    <Text style={[styles.settingLabel, danger && styles.settingLabelDanger]}>
-      {label}
-    </Text>
+    <Text style={[styles.settingLabel, danger && styles.settingLabelDanger]}>{label}</Text>
     {rightElement ?? (
-      onPress && <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
+      onPress && <Ionicons name="chevron-forward" size={16} color={Colors.neutral500} />
     )}
   </TouchableOpacity>
 );
 
-// Profil volontairement simple : identité,
-// quelques réglages utiles, puis déconnexion. Plus de formulaire d'édition
-// inline ni de sections redondantes.
+// Profil recentré sur l'utile : identité, intégrations API, langue, support
+// et déconnexion. Les dispositifs sont dans l'onglet dédié (pas de doublon).
 export default function ProfileScreen() {
-  const { t, tr, language, setLanguage } = useI18n();
+  const { t, tr, language } = useI18n();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const insets = useSafeAreaInsets();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
-  const vehicles = useVehicleStore((s) => s.vehicles);
 
   const handleLogout = () => {
     Alert.alert(
@@ -77,64 +73,55 @@ export default function ProfileScreen() {
 
   const showStaticInfo = (title: string, message: string) => Alert.alert(title, message);
 
-  const chooseLanguage = () => {
-    Alert.alert(t('profile.chooseLanguage'), undefined, [
-      { text: t('profile.french'), onPress: () => setLanguage('fr') },
-      { text: t('profile.english'), onPress: () => setLanguage('en') },
-      { text: t('profile.cancel'), style: 'cancel' },
-    ]);
-  };
-
   const initials = (() => {
     const name = user?.userName?.trim();
     if (!name) return '??';
     const words = name.split(/\s+/).filter(Boolean);
-    const letters = words.length > 1 ? words.slice(0, 2).map(w => w[0]) : [...words[0]].slice(0, 2);
+    const letters = words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [...words[0]].slice(0, 2);
     return letters.join('').toUpperCase();
   })();
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <BrandBar title={t('profile.title')} />
-
-      <LinearGradient colors={Gradients.navy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.profileCard}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initials}</Text>
+      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+        <Text style={styles.eyebrow}>{t('profile.title').toUpperCase()}</Text>
+        <View style={styles.identity}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initials}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.userName} numberOfLines={1}>{user?.userName ?? tr('Utilisateur', 'User')}</Text>
+            <Text style={styles.userEmail} numberOfLines={1}>{user?.email ?? ''}</Text>
+            {user?.telephone ? <Text style={styles.userPhone}>{user.telephone}</Text> : null}
+          </View>
         </View>
-        <Text style={styles.userName}>{user?.userName ?? tr('Utilisateur', 'User')}</Text>
-        <Text style={styles.userEmail}>{user?.email ?? ''}</Text>
-        {user?.telephone ? <Text style={styles.userPhone}>{user.telephone}</Text> : null}
-      </LinearGradient>
+      </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('profile.application')}</Text>
-        <Card padded={false}>
-          <SettingRow
-            icon="cube-outline"
-            label={t('profile.devices')}
-            onPress={() => navigation.navigate('Tabs', { screen: 'Dispositifs' } as any)}
-            rightElement={<Text style={styles.rowValue}>{vehicles.length}</Text>}
-          />
-          <View style={styles.divider} />
+        <Text style={styles.sectionTitle}>{tr('Intégrations', 'Integrations')}</Text>
+        <View style={styles.group}>
           <SettingRow
             icon="key-outline"
             label={t('profile.apiKeys')}
             onPress={() => navigation.navigate('ApiKeys')}
-            rightElement={<Text style={styles.rowValue}>{t('profile.integrations')}</Text>}
           />
-          <View style={styles.divider} />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t('profile.language')}</Text>
+        <View style={styles.group}>
           <SettingRow
             icon="language-outline"
-            label={t('profile.language')}
-            onPress={chooseLanguage}
-            rightElement={<Text style={styles.rowValue}>{language === 'fr' ? t('profile.french') : t('profile.english')}</Text>}
+            label={language === 'fr' ? t('profile.french') : t('profile.english')}
+            rightElement={<LanguageSwitch tone="light" />}
           />
-        </Card>
+        </View>
       </View>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t('profile.support')}</Text>
-        <Card padded={false}>
+        <View style={styles.group}>
           <SettingRow
             icon="shield-checkmark-outline"
             label={t('profile.privacy')}
@@ -146,19 +133,13 @@ export default function ProfileScreen() {
             label={t('profile.help')}
             onPress={() => showStaticInfo(t('profile.help'), t('profile.helpText'))}
           />
-        </Card>
+        </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('profile.session')}</Text>
-        <Card padded={false}>
-          <SettingRow
-            icon="log-out-outline"
-            label={t('profile.logout')}
-            onPress={handleLogout}
-            danger
-          />
-        </Card>
+        <View style={styles.group}>
+          <SettingRow icon="log-out-outline" label={t('profile.logout')} onPress={handleLogout} danger />
+        </View>
       </View>
 
       <Text style={styles.version}>{t('profile.version')}</Text>
@@ -169,64 +150,78 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.offWhite },
 
-  profileCard: {
-    alignItems:      'center',
-    paddingBottom:   28,
-    paddingTop:      8,
+  header: {
+    backgroundColor: Colors.darkSurface,
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+    gap: 14,
   },
+  eyebrow: {
+    fontFamily: Fonts.monoMedium,
+    fontSize: 10,
+    letterSpacing: 1.4,
+    color: Colors.cyan300,
+  },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   avatar: {
-    width:          72,
-    height:         72,
-    borderRadius:   36,
-    backgroundColor: 'rgba(255,255,255,0.16)',
-    borderWidth:    2.5,
-    borderColor:    Colors.white,
-    alignItems:     'center',
+    width: 52,
+    height: 52,
+    borderRadius: 4,
+    backgroundColor: Colors.darkSurfaceAlt,
+    borderWidth: 1,
+    borderColor: Colors.darkBorder,
+    alignItems: 'center',
     justifyContent: 'center',
-    marginBottom:   12,
-    ...GlowShadow,
   },
-  avatarText: { fontSize: 26, fontWeight: '700', color: Colors.white },
-  userName:   { fontSize: 18, fontWeight: '700', color: Colors.white },
-  userEmail:  { fontSize: 13, color: Colors.darkTextSecondary, marginTop: 4 },
-  userPhone:  { fontSize: 12, color: Colors.darkTextSecondary, marginTop: 3 },
+  avatarText: { fontFamily: Fonts.bold, fontSize: 18, color: Colors.white },
+  userName: { fontFamily: Fonts.bold, fontSize: 18, color: Colors.white },
+  userEmail: { fontFamily: Fonts.regular, fontSize: 12.5, color: Colors.darkTextSecondary, marginTop: 2 },
+  userPhone: { fontFamily: Fonts.regular, fontSize: 12, color: Colors.darkTextSecondary, marginTop: 2 },
 
-  section:      { marginTop: 20, paddingHorizontal: 16 },
+  section: { marginTop: 20, paddingHorizontal: 16 },
   sectionTitle: {
-    fontSize:       11,
-    fontWeight:     '600',
-    color:          Colors.textMuted,
-    letterSpacing:  0.8,
-    marginBottom:   8,
-    marginLeft:     4,
+    fontFamily: Fonts.monoMedium,
+    fontSize: 10,
+    color: Colors.textMuted,
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
+    marginBottom: 8,
+    marginLeft: 2,
   },
-
+  group: {
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
   settingRow: {
-    flexDirection:   'row',
-    alignItems:      'center',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    gap:             14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    gap: 12,
+    minHeight: 50,
   },
   settingIcon: {
-    width:          34,
-    height:         34,
-    borderRadius:   8,
+    width: 30,
+    height: 30,
+    borderRadius: 3,
     backgroundColor: Colors.primaryLight,
-    alignItems:     'center',
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  settingIconDanger: { backgroundColor: Colors.dangerTint },
-  settingLabel:      { flex: 1, fontSize: 14, color: Colors.textPrimary, fontWeight: '500' },
-  settingLabelDanger:{ color: Colors.dangerStrong },
-  rowValue:          { fontSize: 13, color: Colors.textMuted, fontWeight: '500' },
-  divider:           { height: 1, backgroundColor: Colors.border, marginLeft: 64 },
+  settingLabel: { flex: 1, fontFamily: Fonts.medium, fontSize: 14, color: Colors.textPrimary },
+  settingLabelDanger: { color: Colors.dangerStrong },
+  divider: { height: 1, backgroundColor: Colors.border, marginLeft: 56 },
 
   version: {
-    textAlign:  'center',
-    fontSize:   11,
-    color:      Colors.textMuted,
-    marginTop:  28,
+    fontFamily: Fonts.mono,
+    textAlign: 'center',
+    fontSize: 9.5,
+    color: Colors.textMuted,
+    marginTop: 24,
     marginBottom: 32,
+    letterSpacing: 0.4,
   },
 });

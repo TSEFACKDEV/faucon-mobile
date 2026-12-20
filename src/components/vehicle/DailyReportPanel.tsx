@@ -4,9 +4,7 @@ import {
 } from 'react-native';
 import { useState, useEffect, useCallback } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Colors, Gradients } from '../../constants/colors';
-import { GlowShadow } from '../../theme/shadows';
+import { Colors } from '../../constants/colors';
 import Button from '../ui/Button';
 import { vehicleService } from '../../services/vehicleService';
 import { getErrorMessage } from '../../utils/errors';
@@ -72,14 +70,6 @@ export default function DailyReportPanel({ vehiculeId }: DailyReportPanelProps) 
               style={[styles.dayChip, isActive && styles.dayChipActive]}
               onPress={() => setSelectedDate(day)}
             >
-              {isActive && (
-                <LinearGradient
-                  colors={Gradients.primary}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={[StyleSheet.absoluteFill, styles.dayChipFill]}
-                />
-              )}
               <Text style={[styles.dayChipDay, isActive && styles.dayChipTextActive]}>
                 {isToday ? tr('Auj.', 'Today') : d.toLocaleDateString(localeTag(), { weekday: 'short', timeZone: CAMEROON_TZ })}
               </Text>
@@ -174,8 +164,7 @@ const styles = StyleSheet.create({
     borderColor:       Colors.border,
     minWidth:          48,
   },
-  dayChipActive:     { borderColor: 'transparent', ...GlowShadow },
-  dayChipFill:       { borderRadius: 10 },
+  dayChipActive:     { borderColor: Colors.primary, backgroundColor: Colors.primary },
   dayChipDay:        { fontSize: 10, color: Colors.textMuted, fontWeight: '500' },
   dayChipNum:        { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
   dayChipTextActive: { color: Colors.white },

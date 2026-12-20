@@ -1,22 +1,19 @@
 import {
-  View, Text, StyleSheet,
-  TouchableOpacity, ActivityIndicator, Alert,
+  View, Text, StyleSheet, ScrollView,
+  TouchableOpacity, ActivityIndicator, Alert, Share,
 } from 'react-native';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRoute, useNavigation, RouteProp, useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
-import Reanimated, { FadeIn } from 'react-native-reanimated';
 import OsmMapView, { OsmMarker } from '../../components/map/OsmMapView';
-import { Colors, Gradients } from '../../constants/colors';
-import { CardShadow } from '../../theme/shadows';
-import { Duration } from '../../theme/motion';
+import { Colors } from '../../constants/colors';
+import { Fonts } from '../../theme/typography';
 import Badge from '../../components/ui/Badge';
 import { useVehicleStore } from '../../store/vehicleStore';
 import { vehicleService } from '../../services/vehicleService';
 import { Vehicle, DiagnosticTraceur } from '../../types';
-import { formatSpeed, formatBattery, formatCoords, formatTime, formatRelativeTime, isDeviceOffline, isDeviceStopped } from '../../utils/formatters';
+import { formatSpeed, formatBattery, formatCoords, formatTime, formatRelativeTime, isDeviceOffline, isDeviceStopped, displayDeviceId } from '../../utils/formatters';
 import { getErrorMessage } from '../../utils/errors';
 import { useToastStore } from '../../store/toastStore';
 import ModeSelector from '../../components/vehicle/ModeSelector';
@@ -27,6 +24,7 @@ import RemoteActions from '../../components/vehicle/RemoteActions';
 import PhoneAlerteConfig from '../../components/vehicle/PhoneAlerteConfig';
 import { MAPTILER_TILE_URL } from '../../constants/mapTiles';
 import { useI18n } from '../../i18n';
+import { useVehicles } from '../../hooks/useVehicles';
 
 type RouteParams = { vehiculeId: string };
 
@@ -43,7 +41,8 @@ export default function VehicleDetailScreen() {
   const [vehicle,   setVehicle]   = useState<Vehicle | null>(null);
   const [loading,   setLoading]   = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'infos' | 'mode' | 'vitesse' | 'zone' | 'rapport' | 'actions'>('infos');
+  const [activeTab, setActiveTab] = useState<'infos' | 'reglages' | 'rapport' | 'actions'>('infos');
+  const { refetch: refetchVehicles } = useVehicles();
   // Réponse à la commande INFO (modèle / version du firmware renvoyés par
   // le traceur) — affichée le temps de l'écran.
   const [infosTraceur, setInfosTraceur] = useState<string | null>(null);
@@ -152,6 +151,43 @@ export default function VehicleDetailScreen() {
     navigation.navigate('Playback', { vehiculeId });
   };
 
+  const handleShare = async () => {
+    const pos = livePos;
+    const posText = pos
+      ? `${tr('Dernière position', 'Last position')} : ${pos.latitude.toFixed(5)}, ${pos.longitude.toFixed(5)} (${formatTime(pos.horodatage)})`
+      : tr('Aucune position récente disponible.', 'No recent position available.');
+    const idLine = vehicle?.imei ? `IMEI ${vehicle.imei}` : `${tr('Traceur', 'Tracker')} ${vehicle?.trackerId ?? tr('inconnu', 'unknown')}`;
+    try {
+      await Share.share({
+        message: `${vehicle?.nom ?? ''} — ${vehicle ? displayDeviceId(vehicle) : ''} (${idLine})\n${posText}`,
+      });
+    } catch { /* partage annulé */ }
+  };
+
+  const handleDelete = () => {
+    if (!vehicle) return;
+    Alert.alert(
+      tr('Supprimer le traceur', 'Delete tracker'),
+      tr(`Retirer « ${vehicle.nom} » de votre compte ?`, `Remove "${vehicle.nom}" from your account?`),
+      [
+        { text: tr('Annuler', 'Cancel'), style: 'cancel' },
+        {
+          text: tr('Supprimer', 'Delete'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await vehicleService.deleteVehicle(vehicle.id);
+              await refetchVehicles();
+              navigation.goBack();
+            } catch (err) {
+              Alert.alert(tr('Erreur', 'Error'), getErrorMessage(err, tr('Impossible de supprimer ce traceur pour le moment.', 'Unable to delete this tracker right now.')));
+            }
+          },
+        },
+      ]
+    );
+  };
+
   if (loading) {
     return (
       <View style={styles.centered}>
@@ -218,12 +254,7 @@ export default function VehicleDetailScreen() {
     <View style={styles.container}>
 
       {/* ── HEADER ── */}
-      <LinearGradient
-        colors={Gradients.navy}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 12 }]}
-      >
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
           <Ionicons name="arrow-back" size={22} color={Colors.white} />
         </TouchableOpacity>
@@ -231,10 +262,10 @@ export default function VehicleDetailScreen() {
           <Text style={styles.headerTitle} numberOfLines={1}>{vehicle.nom}</Text>
           <Badge label={statusLabel} tone={statusTone} style={styles.statusBadge} />
         </View>
-        <TouchableOpacity style={styles.playbackBtn} onPress={handlePlayback}>
+        <TouchableOpacity style={styles.playbackBtn} onPress={handlePlayback} accessibilityLabel={tr('Rejouer le trajet', 'Replay trip')}>
           <Ionicons name="play-circle-outline" size={26} color={Colors.white} />
         </TouchableOpacity>
-      </LinearGradient>
+      </View>
 
       {/* ── CARTE MINI ── */}
       {livePos ? (
@@ -310,12 +341,10 @@ export default function VehicleDetailScreen() {
       {/* ── ONGLETS ── */}
       <View style={styles.tabs}>
         {[
-          { key: 'infos',   label: tr('Infos', 'Info'),    icon: 'information-circle-outline' },
-          { key: 'mode',    label: tr('Mode', 'Mode'),      icon: 'radio-outline'             },
-          { key: 'vitesse', label: tr('Vitesse', 'Speed'),   icon: 'speedometer-outline'       },
-          { key: 'zone',    label: tr('Zone', 'Zone'),      icon: 'location-outline'          },
-          { key: 'rapport', label: tr('Rapport', 'Report'),   icon: 'bar-chart-outline'         },
-          { key: 'actions', label: tr('Actions', 'Actions'),   icon: 'flash-outline'             },
+          { key: 'infos',    label: tr('Infos', 'Info'),       icon: 'information-circle-outline' },
+          { key: 'reglages', label: tr('Réglages', 'Settings'), icon: 'options-outline'            },
+          { key: 'rapport',  label: tr('Rapport', 'Report'),    icon: 'bar-chart-outline'          },
+          { key: 'actions',  label: tr('Actions', 'Actions'),   icon: 'flash-outline'              },
         ].map(tab => (
           <TouchableOpacity
             key={tab.key}
@@ -340,9 +369,8 @@ export default function VehicleDetailScreen() {
       {/* ── CONTENU ONGLET ── */}
       {/* key=activeTab : un fondu doux (200ms) accompagne chaque changement
           d'onglet au lieu d'un rendu instantané. */}
-      <Reanimated.ScrollView
+      <ScrollView
         key={activeTab}
-        entering={FadeIn.duration(Duration.base)}
         style={styles.tabContent}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
@@ -474,36 +502,47 @@ export default function VehicleDetailScreen() {
           </View>
         )}
 
-        {/* MODE */}
-        {activeTab === 'mode' && (
-          <ModeSelector
-            vehiculeId={vehiculeId}
-            currentMode={vehicle.modeActuel}
-            onUpdated={(mode) => setVehicle(prev => prev ? { ...prev, modeActuel: mode } : prev)}
-          />
-        )}
-
-        {/* VITESSE */}
-        {activeTab === 'vitesse' && (
-          <SpeedLimitConfig
-            vehiculeId={vehiculeId}
-            current={vehicle.limiteVitesse ?? null}
-            onUpdated={(limit) => setVehicle(prev =>
-              prev ? { ...prev, limiteVitesse: limit } : prev
-            )}
-          />
-        )}
-
-        {/* ZONE */}
-        {activeTab === 'zone' && (
-          <GeofenceConfig
-            vehiculeId={vehiculeId}
-            current={vehicle.perimetreGeofence ?? null}
-            vehiclePosition={livePos ? { latitude: livePos.latitude, longitude: livePos.longitude } : null}
-            onUpdated={(geofence) => setVehicle(prev =>
-              prev ? { ...prev, perimetreGeofence: geofence } : prev
-            )}
-          />
+        {/* RÉGLAGES : mode, vitesse, zone, numéro d'alerte */}
+        {activeTab === 'reglages' && (
+          <View style={{ gap: 24 }}>
+            <View style={{ gap: 10 }}>
+              <Text style={styles.sectionTitle}>{tr('Mode de fonctionnement', 'Operating mode')}</Text>
+              <ModeSelector
+                vehiculeId={vehiculeId}
+                currentMode={vehicle.modeActuel}
+                onUpdated={(mode) => setVehicle(prev => prev ? { ...prev, modeActuel: mode } : prev)}
+              />
+            </View>
+            <View style={{ gap: 10 }}>
+              <Text style={styles.sectionTitle}>{tr('Limite de vitesse', 'Speed limit')}</Text>
+              <SpeedLimitConfig
+                vehiculeId={vehiculeId}
+                current={vehicle.limiteVitesse ?? null}
+                onUpdated={(limit) => setVehicle(prev =>
+                  prev ? { ...prev, limiteVitesse: limit } : prev
+                )}
+              />
+            </View>
+            <View style={{ gap: 10 }}>
+              <Text style={styles.sectionTitle}>{tr('Zone de sécurité', 'Safety zone')}</Text>
+              <GeofenceConfig
+                vehiculeId={vehiculeId}
+                current={vehicle.perimetreGeofence ?? null}
+                vehiclePosition={livePos ? { latitude: livePos.latitude, longitude: livePos.longitude } : null}
+                onUpdated={(geofence) => setVehicle(prev =>
+                  prev ? { ...prev, perimetreGeofence: geofence } : prev
+                )}
+              />
+            </View>
+            <View style={{ gap: 10 }}>
+              <Text style={styles.sectionTitle}>{tr('Alerte par téléphone', 'Phone alert')}</Text>
+              <PhoneAlerteConfig
+                vehiculeId={vehiculeId}
+                current={vehicle.telephoneAlerte}
+                onUpdated={(telephone) => setVehicle(prev => prev ? { ...prev, telephoneAlerte: telephone } : prev)}
+              />
+            </View>
+          </View>
         )}
 
         {/* RAPPORT */}
@@ -513,17 +552,24 @@ export default function VehicleDetailScreen() {
 
         {/* ACTIONS */}
         {activeTab === 'actions' && (
-          <View style={{ gap: 28 }}>
-            <PhoneAlerteConfig
-              vehiculeId={vehiculeId}
-              current={vehicle.telephoneAlerte}
-              onUpdated={(telephone) => setVehicle(prev => prev ? { ...prev, telephoneAlerte: telephone } : prev)}
-            />
-            <RemoteActions vehiculeId={vehiculeId} />
+          <RemoteActions vehiculeId={vehiculeId} />
+        )}
+
+        {/* PARTAGE / SUPPRESSION (déplacés depuis la liste des dispositifs) */}
+        {activeTab === 'infos' && (
+          <View style={styles.secondaryActions}>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={handleShare} activeOpacity={0.7}>
+              <Ionicons name="share-social-outline" size={16} color={Colors.primary} />
+              <Text style={styles.secondaryBtnText}>{tr('Partager la position', 'Share position')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.secondaryBtn, styles.secondaryBtnDanger]} onPress={handleDelete} activeOpacity={0.7}>
+              <Ionicons name="trash-outline" size={16} color={Colors.dangerStrong} />
+              <Text style={[styles.secondaryBtnText, { color: Colors.dangerStrong }]}>{tr('Supprimer le traceur', 'Delete tracker')}</Text>
+            </TouchableOpacity>
           </View>
         )}
 
-      </Reanimated.ScrollView>
+      </ScrollView>
     </View>
   );
 }
@@ -576,10 +622,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
     paddingHorizontal: 16,
     paddingVertical:   9,
-    borderRadius:      20,
+    borderRadius:      4,
     marginTop:         4,
   },
-  retryText: { fontSize: 13, color: Colors.white, fontWeight: '600' },
+  retryText: { fontFamily: Fonts.semibold, fontSize: 13, color: Colors.white },
 
   // HEADER
   header: {
@@ -588,10 +634,11 @@ const styles = StyleSheet.create({
     flexDirection:     'row',
     alignItems:        'center',
     gap:               12,
+    backgroundColor:   Colors.darkSurface,
   },
   backBtn:       { padding: 4 },
   headerCenter:  { flex: 1, gap: 4 },
-  headerTitle:   { fontSize: 18, fontWeight: '700', color: Colors.white },
+  headerTitle:   { fontFamily: Fonts.bold, fontSize: 18, color: Colors.white },
   statusBadge:   { alignSelf: 'flex-start' },
   playbackBtn: { padding: 4 },
 
@@ -625,17 +672,19 @@ const styles = StyleSheet.create({
     alignItems:      'center',
     gap:             4,
     backgroundColor: Colors.white,
-    borderRadius:    8,
+    borderRadius:    3,
+    borderWidth:     1,
+    borderColor:     Colors.border,
     paddingHorizontal: 8,
     paddingVertical:   4,
-    ...CardShadow,
   },
   coordText:  { fontSize: 10, color: Colors.primary, fontWeight: '500' },
   updateText: {
-    fontSize:        10,
+    fontFamily:      Fonts.mono,
+    fontSize:        9.5,
     color:           Colors.white,
-    backgroundColor: 'rgba(0,26,68,0.55)',
-    borderRadius:    6,
+    backgroundColor: 'rgba(6,26,40,0.85)',
+    borderRadius:    3,
     paddingHorizontal: 7,
     paddingVertical:   3,
   },
@@ -663,12 +712,18 @@ const styles = StyleSheet.create({
     gap:            3,
   },
   quickStatValue: {
-    fontSize:   15,
-    fontWeight: '700',
+    fontFamily: Fonts.semibold,
+    fontSize:   14,
     color:      Colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
-  quickStatLabel: { fontSize: 9, color: Colors.textMuted, textTransform: 'uppercase' },
+  quickStatLabel: {
+    fontFamily: Fonts.mono,
+    fontSize: 8.5,
+    color: Colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
   statDivider:    { width: 1, backgroundColor: Colors.border },
 
   // ONGLETS
@@ -687,33 +742,38 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   tabActive:     { borderBottomColor: Colors.primary },
-  tabText:       { fontSize: 10, color: Colors.textMuted, fontWeight: '500' },
-  tabTextActive: { color: Colors.primary, fontWeight: '700' },
+  tabText:       { fontFamily: Fonts.medium, fontSize: 10.5, color: Colors.textMuted },
+  tabTextActive: { color: Colors.primary, fontFamily: Fonts.semibold },
   tabContent:    { flex: 1 },
 
   // INFO ROW
   infoRow: {
     backgroundColor:  Colors.white,
-    borderRadius:     10,
-    padding:          14,
+    borderRadius:     3,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
     flexDirection:    'row',
     justifyContent:   'space-between',
     alignItems:       'center',
+    gap:              12,
     borderWidth:      1,
     borderColor:      Colors.border,
   },
-  infoLabel:     { fontSize: 13, color: Colors.textSecondary, fontWeight: '500' },
-  infoValue:     { fontSize: 13, color: Colors.textPrimary, fontWeight: '600', maxWidth: '60%', textAlign: 'right' },
-  infoValueMono: { fontVariant: ['tabular-nums'], fontSize: 12 },
+  infoLabel:     { fontFamily: Fonts.regular, fontSize: 12.5, color: Colors.textSecondary },
+  infoValue:     { fontFamily: Fonts.semibold, fontSize: 12.5, color: Colors.textPrimary, maxWidth: '60%', textAlign: 'right' },
+  infoValueMono: { fontFamily: Fonts.mono, fontVariant: ['tabular-nums'], fontSize: 11.5 },
 
   // ÉTAT DU TRACEUR
-  sectionTitle:  { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, marginTop: 4 },
+  sectionTitle:  { fontFamily: Fonts.monoMedium, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', color: Colors.textMuted },
   diagVide: {
+    fontFamily: Fonts.regular,
     fontSize:    12,
     color:       Colors.textMuted,
     lineHeight: 18,
     backgroundColor: Colors.offWhite,
-    borderRadius: 10,
+    borderRadius: 3,
+    borderWidth: 1,
+    borderColor: Colors.border,
     padding:     12,
   },
   readInfosBtn: {
@@ -722,19 +782,34 @@ const styles = StyleSheet.create({
     justifyContent:   'center',
     gap:               8,
     backgroundColor:   Colors.white,
-    borderRadius:      12,
+    borderRadius:      4,
     paddingVertical:   11,
-    borderWidth:       1.5,
+    borderWidth:       1,
     borderColor:       Colors.primary,
   },
   readInfosBtnBusy: { opacity: 0.6 },
-  readInfosBtnText: { fontSize: 13, fontWeight: '700', color: Colors.primary },
+  readInfosBtnText: { fontFamily: Fonts.semibold, fontSize: 13, color: Colors.primary },
   infosBox: {
-    backgroundColor: Colors.primaryLight,
-    borderRadius:    10,
+    backgroundColor: Colors.accentLight,
+    borderRadius:    3,
     padding:         12,
     borderWidth:     1,
-    borderColor:     Colors.primary + '33',
+    borderColor:     Colors.cyan100,
   },
-  infosBoxText: { fontSize: 12, fontWeight: '700', color: Colors.primary },
+  infosBoxText: { fontFamily: Fonts.monoMedium, fontSize: 11.5, color: Colors.accentDark },
+
+  secondaryActions: { gap: 10, marginTop: 16 },
+  secondaryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    height: 46,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.white,
+  },
+  secondaryBtnDanger: { borderColor: Colors.dangerTint, backgroundColor: Colors.dangerTint },
+  secondaryBtnText: { fontFamily: Fonts.semibold, fontSize: 13, color: Colors.primary },
 });

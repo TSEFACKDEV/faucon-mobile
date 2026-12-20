@@ -1,39 +1,57 @@
 import { View, ViewStyle, StyleSheet } from 'react-native';
 import { Colors } from '../../constants/colors';
-import { Spacing, Radius, CardShadow } from '../../constants/spacing';
-import { ElevatedShadow } from '../../theme/shadows';
+import { Spacing } from '../../constants/spacing';
 
 interface Props {
   children: React.ReactNode;
   style?: ViewStyle;
   padded?: boolean;
-  /** default: carte blanche standard. elevated: ombre plus marquée (panneaux
-   *  flottants/bottom sheets). glass: verre teinté marine, pour poser une
-   *  carte sur la carte ou un fond sombre. */
+  /** `default` : carte papier bordée. `elevated` : même carte avec une ombre
+   *  discrète pour les panneaux flottants. `glass` : surface marine opaque
+   *  posée sur la carte. */
   variant?: 'default' | 'elevated' | 'glass';
 }
 
 export default function Card({ children, style, padded = true, variant = 'default' }: Props) {
-  return <View style={[styles.base, styles[variant], padded && styles.padded, style]}>{children}</View>;
+  return (
+    <View
+      style={[
+        styles.base,
+        variant === 'default' && styles.default,
+        variant === 'elevated' && styles.elevated,
+        variant === 'glass' && styles.glass,
+        padded && styles.padded,
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: Radius.lg,
+    borderRadius: 4,
   },
   default: {
     backgroundColor: Colors.white,
-    ...CardShadow,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   elevated: {
     backgroundColor: Colors.white,
-    ...ElevatedShadow,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    shadowColor: Colors.darkBg,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 4,
   },
   glass: {
-    backgroundColor: 'rgba(0,45,114,0.72)',
+    backgroundColor: Colors.darkSurface,
     borderWidth: 1,
-    borderColor: 'rgba(0,194,255,0.25)',
-    ...ElevatedShadow,
+    borderColor: Colors.darkBorder,
   },
   padded: {
     padding: Spacing.lg,

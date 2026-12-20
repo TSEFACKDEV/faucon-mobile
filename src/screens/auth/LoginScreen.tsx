@@ -1,15 +1,7 @@
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
 import { useState } from 'react';
 import * as Yup from 'yup';
+import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { LinearGradient } from 'expo-linear-gradient';
 import { AuthStackParamList } from '../../navigation/AuthNavigator';
 import { authService } from '../../services/authService';
 import { useAuthStore } from '../../store/authStore';
@@ -18,30 +10,19 @@ import { getErrorMessage } from '../../utils/errors';
 import { useToastStore } from '../../store/toastStore';
 import InputField from '../../components/ui/InputField';
 import Button from '../../components/ui/Button';
-import AppText from '../../components/ui/Typography';
-import Logo from '../../components/ui/Logo';
-import LanguageSwitch from '../../components/ui/LanguageSwitch';
+import AuthShell, { AuthFooterLink } from '../../components/ui/AuthShell';
 import { useI18n } from '../../i18n';
-import { Colors, Gradients } from '../../constants/colors';
-import { Spacing, Radius } from '../../constants/spacing';
-import { useNavigation } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Nav = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
-
 type LoginValues = { email: string; password: string };
 
 const initialValues: LoginValues = { email: '', password: '' };
 
-// State local (comme le formulaire "Informations personnelles" de
-// ProfileScreen) plutôt que Formik : chaque champ ne dépend que de son
-// propre state, aucun contexte de formulaire partagé ne re-rend les champs
-// voisins à chaque frappe — c'est ce couplage qui provoquait le vol de focus
-// entre champs observé avec l'ancienne implémentation Formik.
+// State local par champ plutôt que Formik : aucun contexte partagé ne
+// re-rend les champs voisins à chaque frappe (vol de focus Android évité).
 export default function LoginScreen() {
   const { t, tr, language } = useI18n();
   const navigation = useNavigation<Nav>();
-  const insets = useSafeAreaInsets();
   const { setUser, setTokens } = useAuthStore();
 
   const [values, setValues] = useState<LoginValues>(initialValues);
@@ -78,12 +59,8 @@ export default function LoginScreen() {
       setUser(user);
     } catch (error: any) {
       const message = getErrorMessage(error, t('login.error'));
-      // Le serveur renvoie volontairement un message générique "Email ou mot
-      // de passe incorrect" sans révéler lequel des deux est en cause
-      // (sécurité) — c'est le seul cas où l'associer au champ mot de passe a
-      // du sens. Une panne réseau/serveur n'est pas une erreur de saisie :
-      // un toast est plus juste qu'un message accroché à un champ qui n'y
-      // est pour rien.
+      // Seule une erreur d'identifiants est rattachée au champ mot de passe ;
+      // une panne réseau est signalée par un toast.
       if (message.toLowerCase().includes('incorrect')) {
         setErrors((e) => ({ ...e, password: message }));
       } else {
@@ -94,96 +71,46 @@ export default function LoginScreen() {
     }
   };
 
-  const content = (
-    <ScrollView
-      contentContainerStyle={styles.scroll}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={[styles.header, { paddingTop: insets.top + Spacing.xl }]}>
-        <View style={styles.languageWrap}>
-          <LanguageSwitch tone="dark" />
-        </View>
-        <View style={styles.headerContent}>
-          <Logo tone="white" size={44} />
-          <AppText variant="body" color="rgba(255,255,255,0.8)" style={styles.tagline}>
-            {tr('Voir · Surveiller · Contrôler', 'See · Monitor · Control')}
-          </AppText>
-        </View>
-      </View>
-
-      <View style={styles.card}>
-        <AppText variant="h1" style={styles.title}>{t('login.title')}</AppText>
-        <AppText variant="body" color={Colors.textSecondary} style={styles.subtitle}>
-          {tr('Accédez à votre tableau de bord', 'Access your dashboard')}
-        </AppText>
-
-        <View>
-          <InputField
-            label={t('login.email')}
-            icon="mail-outline"
-            placeholder={t('login.emailPlaceholder')}
-            keyboardType="email-address"
-            autoComplete="email"
-            value={values.email}
-            onChangeText={setField('email')}
-            error={errors.email}
-          />
-          <InputField
-            label={t('login.password')}
-            icon="lock-closed-outline"
-            placeholder={t('login.passwordPlaceholder')}
-            isPassword
-            autoComplete="current-password"
-            value={values.password}
-            onChangeText={setField('password')}
-            error={errors.password}
-          />
-
-          <Button label={t('login.submit')} onPress={handleLogin} loading={submitting} size="lg" style={styles.submitBtn} />
-        </View>
-
-        <View style={styles.registerRow}>
-          <AppText variant="body" color={Colors.textSecondary}>{t('login.noAccount')} </AppText>
-          <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-            <AppText variant="bodyBold" color={Colors.accentDark}>{t('login.signup')}</AppText>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </ScrollView>
-  );
-
   return (
-    <LinearGradient colors={Gradients.navy} style={styles.flex}>
-      {Platform.OS === 'ios' ? (
-        <KeyboardAvoidingView style={styles.flex} behavior="padding">
-          {content}
-        </KeyboardAvoidingView>
-      ) : (
-        content
-      )}
-    </LinearGradient>
+    <AuthShell
+      title={t('login.title')}
+      subtitle={t('login.subtitle')}
+      footer={
+        <AuthFooterLink
+          prompt={t('login.noAccount')}
+          action={t('login.signup')}
+          onPress={() => navigation.navigate('Register')}
+        />
+      }
+    >
+      <InputField
+        label={t('login.email')}
+        icon="mail-outline"
+        placeholder={t('login.emailPlaceholder')}
+        keyboardType="email-address"
+        autoComplete="email"
+        value={values.email}
+        onChangeText={setField('email')}
+        error={errors.email}
+      />
+      <InputField
+        label={t('login.password')}
+        icon="lock-closed-outline"
+        placeholder={t('login.passwordPlaceholder')}
+        isPassword
+        autoComplete="current-password"
+        value={values.password}
+        onChangeText={setField('password')}
+        error={errors.password}
+      />
+
+      <Button
+        label={t('login.submit')}
+        onPress={handleLogin}
+        loading={submitting}
+        size="lg"
+        style={{ marginTop: 8 }}
+      />
+    </AuthShell>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  scroll: { flexGrow: 1 },
-  header: { paddingBottom: 64, alignItems: 'center' },
-  languageWrap: { position: 'absolute', top: 12, right: 20, zIndex: 2 },
-  headerContent: { alignItems: 'center', gap: Spacing.sm },
-  tagline: { letterSpacing: 0.5 },
-  card: {
-    flex: 1,
-    backgroundColor: Colors.offWhite,
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
-    marginTop: -40,
-    paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.xxl,
-    paddingBottom: Spacing.xl,
-  },
-  title: { marginBottom: Spacing.xs },
-  subtitle: { marginBottom: Spacing.xl },
-  submitBtn: { marginTop: Spacing.sm },
-  registerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: Spacing.xl },
-});

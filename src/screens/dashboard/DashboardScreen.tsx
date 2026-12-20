@@ -5,13 +5,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Reanimated, { FadeIn, SlideInLeft } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
 import OsmMapView, { OsmMarker, OsmMapViewHandle } from '../../components/map/OsmMapView';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Gradients } from '../../constants/colors';
+import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
-import { GlowShadow, GlowShadowCyan, ElevatedShadow } from '../../theme/shadows';
+import { ElevatedShadow } from '../../theme/shadows';
+import { Fonts } from '../../theme/typography';
 import Logo from '../../components/ui/Logo';
 import { useVehicleStore } from '../../store/vehicleStore';
 import { useVehicles } from '../../hooks/useVehicles';
@@ -311,12 +311,7 @@ export default function DashboardScreen() {
       />
 
       {/* ── TOPBAR ── */}
-      <LinearGradient
-        colors={Gradients.glass}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.topbar, { paddingTop: insets.top + Spacing.sm }]}
-      >
+      <View style={[styles.topbar, { paddingTop: insets.top + Spacing.sm }]}>
         <View style={styles.topbarRow}>
           <Logo tone="white" size={20} showWordmark={false} />
 
@@ -348,15 +343,19 @@ export default function DashboardScreen() {
               qu'une cloche, qui laissait croire à tort qu'on ouvrait des notifs. */}
           <TouchableOpacity
             style={styles.bellBtn}
-            onPress={() => navigation.navigate('VehicleStack', {
-              screen:  'VehicleDetail',
-              params:  { vehiculeId: selectedId },
-            })}
+            disabled={!selectedId}
+            onPress={() => {
+              if (!selectedId) return;
+              navigation.navigate('VehicleStack', {
+                screen:  'VehicleDetail',
+                params:  { vehiculeId: selectedId },
+              });
+            }}
           >
             <Ionicons name="options-outline" size={22} color={Colors.white} />
           </TouchableOpacity>
         </View>
-      </LinearGradient>
+      </View>
 
       {/* ── MENU DE SÉLECTION DE DISPOSITIF ── */}
       <Modal
@@ -532,6 +531,7 @@ const styles = StyleSheet.create({
     right:           0,
     paddingBottom:   12,
     paddingHorizontal: 16,
+    backgroundColor: Colors.darkSurface,
   },
   topbarRow: {
     flexDirection:  'row',
@@ -546,10 +546,12 @@ const styles = StyleSheet.create({
     justifyContent:    'center',
     gap:               6,
     marginHorizontal:  8,
-    paddingVertical:   7,
+    paddingVertical:   8,
     paddingHorizontal: 12,
-    borderRadius:      20,
-    backgroundColor:   'rgba(255,255,255,0.15)',
+    borderRadius:      3,
+    backgroundColor:   Colors.darkSurfaceAlt,
+    borderWidth:       1,
+    borderColor:       Colors.darkBorder,
   },
   deviceSelectorInner: {
     flex:           1,
@@ -565,8 +567,8 @@ const styles = StyleSheet.create({
   },
   deviceSelectorText: {
     color:      Colors.white,
-    fontSize:   14,
-    fontWeight: '700',
+    fontFamily: Fonts.semibold,
+    fontSize:   13.5,
     flexShrink: 1,
   },
   bellBtn: {
@@ -583,17 +585,19 @@ const styles = StyleSheet.create({
   scanBtn: {
     width:           44,
     height:          44,
-    borderRadius:    22,
-    backgroundColor: Colors.accent,
+    borderRadius:    4,
+    backgroundColor: Colors.primary,
+    borderWidth:     1,
+    borderColor:     Colors.blue300,
     alignItems:      'center',
     justifyContent:  'center',
-    ...GlowShadowCyan,
+    ...ElevatedShadow,
   },
   scanPulse: {
     position:        'absolute',
     width:           44,
     height:          44,
-    borderRadius:    22,
+    borderRadius:    4,
     backgroundColor: Colors.accent,
   },
 
@@ -605,15 +609,17 @@ const styles = StyleSheet.create({
   followBtn: {
     width:           44,
     height:          44,
-    borderRadius:    22,
+    borderRadius:    4,
     backgroundColor: Colors.white,
+    borderWidth:     1,
+    borderColor:     Colors.border,
     alignItems:      'center',
     justifyContent:  'center',
     ...ElevatedShadow,
   },
   followBtnActive: {
     backgroundColor: Colors.primary,
-    ...GlowShadow,
+    borderColor:     Colors.primary,
   },
 
   // LOADER
@@ -625,8 +631,10 @@ const styles = StyleSheet.create({
     alignItems:      'center',
     gap:             8,
     backgroundColor: Colors.white,
-    borderRadius:    20,
-    paddingHorizontal: 16,
+    borderRadius:    4,
+    borderWidth:     1,
+    borderColor:     Colors.border,
+    paddingHorizontal: 14,
     paddingVertical:   8,
     ...ElevatedShadow,
   },
@@ -647,7 +655,9 @@ const styles = StyleSheet.create({
     alignItems:      'center',
     gap:             8,
     backgroundColor: Colors.white,
-    borderRadius:    10,
+    borderRadius:    4,
+    borderWidth:     1,
+    borderColor:     Colors.border,
     paddingHorizontal: 12,
     paddingVertical:   8,
     ...ElevatedShadow,
@@ -676,8 +686,8 @@ const styles = StyleSheet.create({
     maxWidth:          300,
     backgroundColor:   Colors.white,
     paddingHorizontal: Spacing.lg,
-    borderTopRightRadius:    20,
-    borderBottomRightRadius: 20,
+    borderRightWidth: 1,
+    borderColor: Colors.border,
     shadowColor:   Colors.primaryDark,
     shadowOpacity: 0.25,
     shadowRadius:  16,
@@ -689,6 +699,7 @@ const styles = StyleSheet.create({
     fontWeight:   '700',
     color:        Colors.textPrimary,
     marginBottom: Spacing.lg,
+    fontFamily: Fonts.bold,
   },
   optionRow: {
     flexDirection:     'row',
@@ -696,7 +707,7 @@ const styles = StyleSheet.create({
     gap:               12,
     paddingVertical:   10,
     paddingHorizontal: 10,
-    borderRadius:      12,
+    borderRadius:      3,
     marginBottom:      4,
   },
   optionRowSelected: {
@@ -708,7 +719,7 @@ const styles = StyleSheet.create({
   optionIconWrap: {
     width:           34,
     height:          34,
-    borderRadius:    10,
+    borderRadius:    3,
     backgroundColor: Colors.primaryLight,
     alignItems:      'center',
     justifyContent:  'center',
@@ -735,8 +746,8 @@ const styles = StyleSheet.create({
   },
   deviceModalCard: {
     backgroundColor:      Colors.white,
-    borderTopLeftRadius:  20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius:  6,
+    borderTopRightRadius: 6,
     paddingHorizontal:    16,
     paddingTop:           16,
     paddingBottom:        28,
@@ -754,7 +765,7 @@ const styles = StyleSheet.create({
     gap:               10,
     paddingVertical:   12,
     paddingHorizontal: 10,
-    borderRadius:      12,
+    borderRadius:      3,
     marginBottom:      4,
   },
   deviceRowSelected: {

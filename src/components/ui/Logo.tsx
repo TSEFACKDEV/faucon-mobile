@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { Colors } from '../../constants/colors';
+import { Fonts } from '../../theme/typography';
 
 interface LogoProps {
   tone?: 'color' | 'white';
@@ -7,10 +8,6 @@ interface LogoProps {
   showWordmark?: boolean;
 }
 
-// Marque tête de faucon (voir assets/logo) : blanche pour les fonds sombres
-// (headers navy), bleu/or pour les fonds clairs — mêmes fichiers source que
-// l'icône d'app et le splash screen (cf. app.json), pour une identité visuelle
-// cohérente entre l'app installée et son usage à l'écran.
 const FalconMark = ({ tone, size }: { tone: 'color' | 'white'; size: number }) => (
   <Image
     source={
@@ -32,9 +29,9 @@ export default function Logo({ tone = 'color', size = 28, showWordmark = true }:
           style={[
             styles.wordmark,
             {
-              fontSize: size * 0.52,
+              fontSize: size * 0.5,
               color: tone === 'white' ? Colors.white : Colors.primary,
-              letterSpacing: size * 0.08,
+              letterSpacing: size * 0.1,
             },
           ]}
         >
@@ -52,6 +49,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   wordmark: {
-    fontWeight: '700',
+    fontFamily: Fonts.extrabold,
+    textTransform: 'uppercase',
   },
 });

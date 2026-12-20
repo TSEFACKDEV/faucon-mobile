@@ -22,6 +22,7 @@ import { ApiKey } from '../../types';
 import { getErrorMessage } from '../../utils/errors';
 import { useToastStore } from '../../store/toastStore';
 import { useI18n } from '../../i18n';
+import { Fonts } from '../../theme/typography';
 import { localeTag } from '../../utils/formatters';
 
 // Gestion des clés API du propriétaire :
@@ -321,13 +322,14 @@ const styles = StyleSheet.create({
   introIcon: {
     width: 38,
     height: 38,
-    borderRadius: 10,
+    borderRadius: 4,
     backgroundColor: Colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  introTitle: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary },
+  introTitle: { fontFamily: Fonts.semibold, fontSize: 14, color: Colors.textPrimary },
   introText: {
+    fontFamily: Fonts.regular,
     fontSize: 12.5,
     lineHeight: 18,
     color: Colors.textMuted,
@@ -338,10 +340,11 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 13, color: Colors.dangerStrong },
 
   sectionTitle: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: Fonts.monoMedium,
+    fontSize: 10,
     color: Colors.textMuted,
-    letterSpacing: 0.8,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
     marginTop: 26,
     marginBottom: 8,
     marginLeft: 4,
@@ -352,16 +355,16 @@ const styles = StyleSheet.create({
   keyIcon: {
     width: 38,
     height: 38,
-    borderRadius: 10,
+    borderRadius: 4,
     backgroundColor: Colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  keyName: { fontSize: 14.5, fontWeight: '700', color: Colors.textPrimary },
+  keyName: { fontFamily: Fonts.semibold, fontSize: 14.5, color: Colors.textPrimary },
   keyPrefix: {
     fontSize: 12,
     color: Colors.textMuted,
-    fontFamily: 'monospace',
+    fontFamily: Fonts.mono,
     marginTop: 2,
   },
   keyMeta: {
@@ -373,9 +376,9 @@ const styles = StyleSheet.create({
   },
   keyMetaText: { fontSize: 11.5, color: Colors.textMuted },
   statusBadge: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 20,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 2,
     backgroundColor: Colors.primaryLight,
   },
   statusBadgeInactive: { backgroundColor: Colors.neutral100 },
@@ -407,16 +410,16 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     backgroundColor: Colors.white,
-    borderRadius: 18,
+    borderRadius: 4,
     padding: 20,
     gap: 12,
   },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: Colors.textPrimary },
+  modalTitle: { fontFamily: Fonts.bold, fontSize: 17, color: Colors.textPrimary },
   modalText: { fontSize: 13, lineHeight: 19, color: Colors.textMuted },
   modalInput: {
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 10,
+    borderRadius: 4,
     paddingHorizontal: 12,
     height: 48,
     fontSize: 14,
@@ -428,14 +431,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.offWhite,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 10,
+    borderRadius: 4,
     padding: 12,
   },
   secretText: {
     fontSize: 12,
     lineHeight: 18,
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Fonts.mono,
   },
   secretWarning: { fontSize: 11, lineHeight: 16, color: Colors.warningStrong },
 });

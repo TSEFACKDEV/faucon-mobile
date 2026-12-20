@@ -8,8 +8,8 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://faucon.77.216.226.166.sslip.io/api",
-        "EXPO_PUBLIC_SOCKET_URL": "https://faucon.77.216.226.166.sslip.io",
+        "EXPO_PUBLIC_API_URL": "https://faucon.duckdns.org:8443/api",
+        "EXPO_PUBLIC_SOCKET_URL": "https://faucon.duckdns.org:8443",
         "EXPO_PUBLIC_MAPTILER_KEY": "iF6VvIYG95QOqnMoBoyg"
       }
     },
@@ -19,8 +19,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://faucon.77.216.226.166.sslip.io/api",
-        "EXPO_PUBLIC_SOCKET_URL": "https://faucon.77.216.226.166.sslip.io",
+        "EXPO_PUBLIC_API_URL": "https://faucon.duckdns.org:8443/api",
+        "EXPO_PUBLIC_SOCKET_URL": "https://faucon.duckdns.org:8443",
         "EXPO_PUBLIC_MAPTILER_KEY": "iF6VvIYG95QOqnMoBoyg"
       },
       "autoIncrement": true
@@ -28,8 +28,8 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://faucon.77.216.226.166.sslip.io/api",
-        "EXPO_PUBLIC_SOCKET_URL": "https://faucon.77.216.226.166.sslip.io",
+        "EXPO_PUBLIC_API_URL": "https://faucon.duckdns.org:8443/api",
+        "EXPO_PUBLIC_SOCKET_URL": "https://faucon.duckdns.org:8443",
         "EXPO_PUBLIC_MAPTILER_KEY": "iF6VvIYG95QOqnMoBoyg"
       }
     }

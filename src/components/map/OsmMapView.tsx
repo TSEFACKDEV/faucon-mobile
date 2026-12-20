@@ -1113,7 +1113,7 @@ const styles = StyleSheet.create({
   },
   zoomStack: {
     backgroundColor: 'rgba(0,45,114,0.80)', // Colors.primaryDark, translucide — cohérent avec la marque
-    borderRadius: 10,
+    borderRadius: 4,
     padding: 6,
     alignItems: 'center',
   },

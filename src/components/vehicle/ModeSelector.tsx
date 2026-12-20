@@ -1,9 +1,7 @@
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Colors, Gradients } from '../../constants/colors';
-import { GlowShadow } from '../../theme/shadows';
+import { Colors } from '../../constants/colors';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import { vehicleService } from '../../services/vehicleService';
@@ -262,15 +260,6 @@ export default function ModeSelector({ vehiculeId, currentMode, onUpdated }: Pro
               onPress={() => setSelected(mode.key)}
               activeOpacity={0.8}
             >
-              {isActive && (
-                <LinearGradient
-                  colors={Gradients.primary}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={[StyleSheet.absoluteFill, styles.cardFill]}
-                />
-              )}
-
               {/* Badge actuel */}
               {isCurrent && (
                 <Badge label={tr('Actuel', 'Current')} tone="accent" style={styles.currentBadge} />
@@ -387,8 +376,7 @@ const styles = StyleSheet.create({
     position:        'relative',
     gap:             6,
   },
-  cardFill:       { borderRadius: 14 },
-  cardActive:     { borderColor: 'transparent', ...GlowShadow },
+  cardActive:     { borderColor: Colors.primary, backgroundColor: Colors.primary },
 
   currentBadge: {
     position: 'absolute',

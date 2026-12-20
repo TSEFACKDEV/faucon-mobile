@@ -8,6 +8,7 @@ import { getErrorMessage } from '../../utils/errors';
 import InputField from '../ui/FormikInputField';
 import Button from '../ui/Button';
 import { useI18n } from '../../i18n';
+import { Fonts } from '../../theme/typography';
 
 export interface AddDeviceFormValues {
   imei: string;
@@ -124,11 +125,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.cyan50,
     borderWidth: 1,
     borderColor: Colors.cyan100,
-    borderRadius: 10,
+    borderRadius: 3,
     padding: 14,
     alignItems: 'flex-start',
     marginTop: 4,
   },
-  infoTitle: { fontSize: 12, fontWeight: '700', color: Colors.cyan700, marginBottom: 3 },
-  infoText: { fontSize: 12, color: Colors.cyan700, lineHeight: 17 },
+  infoTitle: { fontFamily: Fonts.semibold, fontSize: 12, color: Colors.cyan700, marginBottom: 3 },
+  infoText: { fontFamily: Fonts.regular, fontSize: 12, color: Colors.cyan700, lineHeight: 17 },
 });

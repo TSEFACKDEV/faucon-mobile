@@ -5,28 +5,16 @@ import {
   TouchableOpacity,
   StyleSheet,
   TextInputProps,
-  Platform,
 } from 'react-native';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
-import { GlowShadow } from '../../theme/shadows';
-
-// GlowShadow embarque `elevation` (Android) : en faire une valeur qui
-// bascule au focus force Android à recalculer la couche d'ombre native de la
-// vue EN PLEIN MILIEU du geste qui pose le focus, ce qui peut détourner la
-// résolution du focus vers un autre champ (bug RN/Android documenté sur les
-// changements d'élévation dynamiques). Sur iOS, l'ombre est du pur rendu
-// (shadowColor/Offset/Radius/Opacity), sans effet de bord — on la garde là,
-// et on s'en passe sur Android où seule la bordure signale le focus.
-const FocusGlow = Platform.OS === 'ios' ? GlowShadow : null;
+import { Fonts } from '../../theme/typography';
 
 // Composant purement contrôlé, sans dépendance à Formik : value/onChangeText/
 // error viennent du parent (state local ou adaptateur Formik — voir
-// FormikInputField.tsx pour ce dernier cas). Un composant qui gère lui-même
-// sa saisie plutôt que de s'abonner à un contexte de formulaire partagé
-// évite qu'une saisie sur un champ ne déclenche un re-render (et donc un
-// éventuel vol de focus) sur les champs voisins.
+// FormikInputField.tsx). Un champ qui garde son propre état de focus évite
+// qu'une saisie sur un champ ne re-rende les champs voisins.
 interface InputFieldProps extends TextInputProps {
   label: string;
   icon?: keyof typeof Ionicons.glyphMap;
@@ -65,13 +53,12 @@ export default function InputField({
       <View style={[
         styles.inputRow,
         isFocused && styles.inputFocused,
-        isFocused && !hasError && FocusGlow,
         hasError && styles.inputError,
       ]}>
         {icon && (
           <Ionicons
             name={icon}
-            size={18}
+            size={17}
             color={hasError ? Colors.dangerStrong : isFocused ? Colors.primary : Colors.textMuted}
             style={styles.icon}
           />
@@ -82,16 +69,10 @@ export default function InputField({
           onFocus={onFocus}
           onBlur={onBlur}
           secureTextEntry={isPassword && !showPassword}
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={Colors.neutral500}
           autoCapitalize="none"
-          // Sur Android, le framework Autofill natif (suggestions Google
-          // Password Manager) entre en conflit avec react-native-screens
-          // (issue connue : la navigation par écrans natifs bloque/perturbe
-          // la vue d'autofill), ce qui peut faire sauter le focus d'un champ
-          // à l'autre sans qu'aucune erreur JS ne s'affiche. Comme ces
-          // formulaires exposent déjà leur propre validation, on coupe
-          // l'Autofill Android à la source plutôt que de composer avec son
-          // interférence.
+          // L'autofill Android entre en conflit avec react-native-screens ;
+          // les formulaires ayant déjà leur validation, on le désactive.
           importantForAutofill="no"
           {...rest}
         />
@@ -99,7 +80,8 @@ export default function InputField({
         {isPassword && (
           <TouchableOpacity
             onPress={() => setShowPassword((v) => !v)}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
           >
             <Ionicons
               name={showPassword ? 'eye-off-outline' : 'eye-outline'}
@@ -119,32 +101,30 @@ export default function InputField({
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginBottom: 16,
+    marginBottom: 14,
   },
   label: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontFamily: Fonts.monoMedium,
+    fontSize: 10,
     color: Colors.textSecondary,
     marginBottom: 6,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.8,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.neutral50,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-    borderRadius: 10,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 3,
     paddingHorizontal: 12,
-    height: 52,
+    height: 50,
   },
   inputFocused: {
-    backgroundColor: Colors.white,
     borderColor: Colors.primary,
   },
   inputError: {
-    backgroundColor: Colors.white,
     borderColor: Colors.danger,
   },
   icon: {
@@ -152,13 +132,14 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    fontFamily: Fonts.regular,
     fontSize: 15,
     color: Colors.textPrimary,
   },
   errorText: {
+    fontFamily: Fonts.regular,
     fontSize: 11,
     color: Colors.dangerStrong,
     marginTop: 4,
-    marginLeft: 4,
   },
 });

@@ -1,10 +1,12 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useI18n } from '../../i18n';
+import { Fonts } from '../../theme/typography';
 
 interface Props {
   tone?: 'light' | 'dark';
 }
 
+// Sélecteur de langue segmenté, à coins nets.
 export default function LanguageSwitch({ tone = 'dark' }: Props) {
   const { language, setLanguage } = useI18n();
   const isDark = tone === 'dark';
@@ -22,6 +24,8 @@ export default function LanguageSwitch({ tone = 'dark' }: Props) {
               styles.option,
               active && (isDark ? styles.optionActiveDark : styles.optionActiveLight),
             ]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
           >
             <Text
               style={[
@@ -42,22 +46,21 @@ export default function LanguageSwitch({ tone = 'dark' }: Props) {
 const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
-    borderRadius: 999,
+    borderRadius: 3,
     borderWidth: 1,
-    padding: 2,
+    overflow: 'hidden',
   },
-  wrapDark: { borderColor: 'rgba(255,255,255,0.25)', backgroundColor: 'rgba(255,255,255,0.10)' },
-  wrapLight: { borderColor: '#E1E8F2', backgroundColor: '#F5F8FC' },
+  wrapDark: { borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.06)' },
+  wrapLight: { borderColor: '#DCD9CE', backgroundColor: '#FFFFFF' },
   option: {
-    borderRadius: 999,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
   },
   optionActiveDark: { backgroundColor: '#FFFFFF' },
-  optionActiveLight: { backgroundColor: '#0057FF' },
-  label: { fontSize: 10, fontWeight: '700' },
-  labelDark: { color: 'rgba(255,255,255,0.72)' },
-  labelLight: { color: '#5A6980' },
-  labelActiveDark: { color: '#002D72' },
+  optionActiveLight: { backgroundColor: '#174A66' },
+  label: { fontFamily: Fonts.monoMedium, fontSize: 10, letterSpacing: 0.4 },
+  labelDark: { color: 'rgba(255,255,255,0.65)' },
+  labelLight: { color: '#5D6A74' },
+  labelActiveDark: { color: '#061A28' },
   labelActiveLight: { color: '#FFFFFF' },
 });

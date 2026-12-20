@@ -31,9 +31,9 @@ const LoadErrorScreen = ({ onRetry }: { onRetry: () => void }) => (
     </Text>
     <TouchableOpacity
       onPress={onRetry}
-      style={{ backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 10 }}
+      style={{ backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 4 }}
     >
-      <Text style={{ color: Colors.white, fontWeight: '700' }}>{getActiveLanguage() === 'en' ? 'Retry' : 'Réessayer'}</Text>
+      <Text style={{ color: Colors.white, fontFamily: 'Archivo_600SemiBold' }}>{getActiveLanguage() === 'en' ? 'Retry' : 'Réessayer'}</Text>
     </TouchableOpacity>
   </View>
 );

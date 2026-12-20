@@ -7,10 +7,10 @@ import OsmMapView, { OsmPolyline, OsmMarker, OsmMapViewHandle } from '../../comp
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import Slider from '@react-native-community/slider';
-import { Colors, Gradients } from '../../constants/colors';
-import { ElevatedShadow, GlowShadow } from '../../theme/shadows';
+import { Colors } from '../../constants/colors';
+import { ElevatedShadow } from '../../theme/shadows';
+import { Fonts } from '../../theme/typography';
 import Chip from '../../components/ui/Chip';
 import { vehicleService } from '../../services/vehicleService';
 import { Position } from '../../types';
@@ -187,18 +187,13 @@ export default function PlaybackScreen() {
     <View style={styles.container}>
 
       {/* HEADER */}
-      <LinearGradient
-        colors={Gradients.navy}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 12 }]}
-      >
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
           <Ionicons name="arrow-back" size={22} color={Colors.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{tr('Rejouer le trajet', 'Replay trip')}</Text>
         <View style={{ width: 30 }} />
-      </LinearGradient>
+      </View>
 
       {/* SÉLECTEUR DATE */}
       <View style={styles.dateSelector}>
@@ -329,18 +324,13 @@ export default function PlaybackScreen() {
             onPress={handlePlayPause}
             disabled={positions.length === 0}
           >
-            <LinearGradient
-              colors={Gradients.primary}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.playBtnFill}
-            >
+            <View style={styles.playBtnFill}>
               <Ionicons
                 name={isPlaying ? 'pause' : 'play'}
                 size={28}
                 color={Colors.white}
               />
-            </LinearGradient>
+            </View>
           </TouchableOpacity>
 
           {/* Sélecteur vitesse */}
@@ -467,18 +457,20 @@ const styles = StyleSheet.create({
   },
   controlBtn: {
     width:          44,
-    height:         44,
-    borderRadius:   22,
-    backgroundColor: Colors.primaryLight,
+    height:          44,
+    borderRadius:   4,
+    borderWidth:     1,
+    borderColor:     Colors.border,
+    backgroundColor: Colors.white,
     alignItems:     'center',
     justifyContent: 'center',
   },
   playBtn: {
-    width:          60,
-    height:         60,
-    borderRadius:   30,
+    width:          56,
+    height:         56,
+    borderRadius:   4,
     overflow:       'hidden',
-    ...GlowShadow,
+    backgroundColor: Colors.primary,
   },
   playBtnFill: {
     flex:           1,
@@ -490,14 +482,16 @@ const styles = StyleSheet.create({
   speedSelector: {
     flexDirection:   'row',
     backgroundColor: Colors.offWhite,
-    borderRadius:    20,
+    borderRadius:    3,
+    borderWidth:     1,
+    borderColor:     Colors.border,
     padding:         2,
     gap:             2,
   },
   speedBtn: {
     paddingHorizontal: 8,
     paddingVertical:   5,
-    borderRadius:      18,
+    borderRadius:      2,
   },
   speedBtnActive: { backgroundColor: Colors.primary },
   speedText:      { fontSize: 11, color: Colors.textMuted, fontWeight: '600' },

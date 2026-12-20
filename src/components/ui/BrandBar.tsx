@@ -1,35 +1,31 @@
 import { View, Text, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, Gradients } from '../../constants/colors';
+import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
+import { Fonts } from '../../theme/typography';
 import Logo from './Logo';
 
 interface BrandBarProps {
-  /** Si fourni, bascule sur l'en-tête dégradé marine→électrique (logo + titre
-   *  d'écran) au lieu de la barre blanche générique — voir DevicesScreen pour
-   *  un exemple. */
+  /** En-tête marine avec titre d'écran (Dispositifs, Alertes, Profil). */
   title?: string;
   right?: React.ReactNode;
 }
 
+// En-tête unique de l'application : surface marine opaque, logo/surétiquette
+// et titre, sans dégradé. La variante claire reste disponible pour les écrans
+// qui n'ont pas de titre.
 export default function BrandBar({ title, right }: BrandBarProps) {
   const insets = useSafeAreaInsets();
 
   if (title) {
     return (
-      <LinearGradient
-        colors={Gradients.navy}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.barColored, { paddingTop: insets.top + Spacing.sm }]}
-      >
+      <View style={[styles.barColored, { paddingTop: insets.top + Spacing.sm }]}>
         <View style={styles.left}>
           <Logo tone="white" size={20} showWordmark={false} />
           <Text style={styles.title}>{title}</Text>
         </View>
         {right}
-      </LinearGradient>
+      </View>
     );
   }
 
@@ -46,8 +42,8 @@ const styles = StyleSheet.create({
     flexDirection:     'row',
     alignItems:        'center',
     justifyContent:    'space-between',
-    paddingBottom:     8,
-    paddingHorizontal: 20,
+    paddingBottom:     10,
+    paddingHorizontal: 16,
     backgroundColor:   Colors.white,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
@@ -56,18 +52,21 @@ const styles = StyleSheet.create({
     flexDirection:     'row',
     alignItems:        'center',
     justifyContent:    'space-between',
-    paddingBottom:     16,
-    paddingHorizontal: 20,
+    gap:               12,
+    paddingBottom:     14,
+    paddingHorizontal: 16,
+    backgroundColor:   Colors.darkSurface,
   },
   left: {
     flexDirection: 'row',
     alignItems:    'center',
     gap:           10,
+    flex:          1,
   },
   title: {
-    fontSize:   20,
-    fontWeight: '800',
+    fontFamily:   Fonts.bold,
+    fontSize:     19,
     letterSpacing: -0.2,
-    color:      Colors.white,
+    color:        Colors.white,
   },
 });

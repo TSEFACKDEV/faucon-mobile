@@ -1,9 +1,7 @@
-import { TouchableOpacity, ViewStyle, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Colors, Gradients } from '../../constants/colors';
-import { Spacing, Radius } from '../../constants/spacing';
-import { GlowShadow } from '../../theme/shadows';
-import AppText from './Typography';
+import { TouchableOpacity, ViewStyle, StyleSheet, Text } from 'react-native';
+import { Colors } from '../../constants/colors';
+import { Spacing } from '../../constants/spacing';
+import { Fonts } from '../../theme/typography';
 
 interface Props {
   label: string;
@@ -12,31 +10,17 @@ interface Props {
   style?: ViewStyle;
 }
 
+// Filtre sobre : rectangle à coin net, sélection en marine plein.
 export default function Chip({ label, selected = false, onPress, style }: Props) {
-  if (selected) {
-    return (
-      <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={style}>
-        <LinearGradient
-          colors={Gradients.primary}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.base, GlowShadow]}
-        >
-          <AppText variant="caption" color={Colors.white}>{label}</AppText>
-        </LinearGradient>
-      </TouchableOpacity>
-    );
-  }
-
   return (
     <TouchableOpacity
-      style={[styles.base, styles.unselected, style]}
       onPress={onPress}
-      activeOpacity={0.7}
+      activeOpacity={0.75}
+      style={[styles.base, selected ? styles.selected : styles.unselected, style]}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
     >
-      <AppText variant="caption" color={Colors.textSecondary}>
-        {label}
-      </AppText>
+      <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -44,10 +28,25 @@ export default function Chip({ label, selected = false, onPress, style }: Props)
 const styles = StyleSheet.create({
   base: {
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs + 2,
-    borderRadius: Radius.pill,
+    paddingVertical: 7,
+    borderRadius: 3,
+    borderWidth: 1,
+  },
+  selected: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   unselected: {
-    backgroundColor: Colors.neutral100,
+    backgroundColor: Colors.white,
+    borderColor: Colors.border,
+  },
+  label: {
+    fontFamily: Fonts.medium,
+    fontSize: 12,
+    color: Colors.textSecondary,
+  },
+  labelSelected: {
+    color: Colors.white,
+    fontFamily: Fonts.semibold,
   },
 });

@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../../constants/colors';
@@ -102,10 +101,7 @@ export default function AlarmAlertOverlay() {
       statusBarTranslucent
       onRequestClose={dismiss}
     >
-      <LinearGradient
-        colors={['#B91C1C', '#7F1D1D', '#450A0A']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
+      <View
         style={[
           styles.container,
           { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 20 },
@@ -154,7 +150,7 @@ export default function AlarmAlertOverlay() {
         <Text style={styles.hint}>
           {tr('L’alarme se réarme automatiquement dès que le traceur est recollé.', 'The alarm re-arms automatically once the tracker is reattached.')}
         </Text>
-      </LinearGradient>
+      </View>
     </Modal>
   );
 }
@@ -164,6 +160,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
     alignItems: 'center',
+    backgroundColor: '#7A1E16',
   },
   spacer: { flex: 1 },
 
@@ -177,13 +174,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 170,
     height: 170,
-    borderRadius: 85,
+    borderRadius: 4,
     backgroundColor: Colors.white,
   },
   iconCircle: {
     width: 116,
     height: 116,
-    borderRadius: 58,
+    borderRadius: 4,
     backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
@@ -220,7 +217,7 @@ const styles = StyleSheet.create({
   messageBox: {
     marginTop: 22,
     padding: 16,
-    borderRadius: 18,
+    borderRadius: 4,
     backgroundColor: 'rgba(255,255,255,0.12)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.22)',
@@ -236,7 +233,7 @@ const styles = StyleSheet.create({
   stopBtn: {
     width: '100%',
     height: 56,
-    borderRadius: 18,
+    borderRadius: 4,
     backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
@@ -252,7 +249,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 52,
     marginTop: 12,
-    borderRadius: 18,
+    borderRadius: 4,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.55)',
     alignItems: 'center',

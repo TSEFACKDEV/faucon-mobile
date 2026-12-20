@@ -1,9 +1,7 @@
 import { View, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Gradients } from '../../constants/colors';
+import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
-import { GlowShadow } from '../../theme/shadows';
 import AppText from './Typography';
 
 interface Props {
@@ -16,14 +14,9 @@ interface Props {
 export default function EmptyState({ icon, title, subtitle, action }: Props) {
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={Gradients.primary}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.iconWrap, GlowShadow]}
-      >
-        <Ionicons name={icon} size={38} color={Colors.white} />
-      </LinearGradient>
+      <View style={styles.iconWrap}>
+        <Ionicons name={icon} size={28} color={Colors.primary} />
+      </View>
       <AppText variant="h3" style={styles.title}>{title}</AppText>
       {subtitle && (
         <AppText variant="body" color={Colors.textMuted} style={styles.subtitle}>
@@ -44,13 +37,16 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   iconWrap: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 56,
+    height: 56,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   title: { textAlign: 'center' },
-  subtitle: { textAlign: 'center' },
+  subtitle: { textAlign: 'center', lineHeight: 20 },
 });

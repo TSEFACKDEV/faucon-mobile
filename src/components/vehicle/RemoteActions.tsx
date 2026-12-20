@@ -2,7 +2,6 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } fr
 import { useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
-import { GlowShadowCyan } from '../../theme/shadows';
 import { vehicleService } from '../../services/vehicleService';
 import { useVehicleStore } from '../../store/vehicleStore';
 import { getErrorMessage } from '../../utils/errors';
@@ -213,7 +212,6 @@ export default function RemoteActions({ vehiculeId }: Props) {
                 styles.iconBox,
                 isPrimary && styles.iconBoxGold,
                 action.danger && styles.iconBoxDanger,
-                pending && GlowShadowCyan,
               ]}>
                 {pending ? (
                   <ActivityIndicator size="small" color={action.danger ? Colors.dangerStrong : Colors.accent} />

@@ -3,10 +3,9 @@ import {
   TouchableOpacity, RefreshControl, ActivityIndicator, Alert,
 } from 'react-native';
 import { useState, useEffect, useCallback } from 'react';
-import Reanimated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
-import { CardShadow } from '../../theme/shadows';
+import { Fonts } from '../../theme/typography';
 import BrandBar from '../../components/ui/BrandBar';
 import Chip from '../../components/ui/Chip';
 import EmptyState from '../../components/ui/EmptyState';
@@ -88,18 +87,11 @@ const FILTERS: { key: FilterType; labelKey: string }[] = [
   { key: 'NON_MOUVEMENT',       labelKey: 'alerts.inactive'  },
 ];
 
-// Pulsation douce (opacité 1 → 0.35 → 1, ~1.4s, ease-in-out) — le repère visuel
-// d'une alerte non acquittée doit rester vivant, pas un simple point statique.
-const PulseDot = ({ color }: { color: string }) => {
-  const opacity = useSharedValue(1);
-  // Écrire `.value` doit se faire après le rendu (effet), jamais pendant —
-  // Reanimated avertit sinon d'une écriture "during render".
-  useEffect(() => {
-    opacity.value = withRepeat(withTiming(0.35, { duration: 700, easing: Easing.inOut(Easing.ease) }), -1, true);
-  }, [opacity]);
-  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
-  return <Reanimated.View style={[styles.unreadDot, { backgroundColor: color }, style]} />;
-};
+// Repère d'alerte non acquittée : point plein statique, sans animation
+// décorative (l'urgence est portée par la couleur et le libellé).
+const UnreadDot = ({ color }: { color: string }) => (
+  <View style={[styles.unreadDot, { backgroundColor: color }]} />
+);
 
 export default function AlertsScreen() {
   const { t, tr } = useI18n();
@@ -460,7 +452,7 @@ export default function AlertsScreen() {
               </View>
 
               {/* Pulse non lu */}
-              {!item.estAcquittee && <PulseDot color={config.color} />}
+              {!item.estAcquittee && <UnreadDot color={config.color} />}
             </View>
           );
         }}
@@ -480,23 +472,23 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
     paddingHorizontal: 16,
     paddingVertical:   9,
-    borderRadius:      20,
+    borderRadius:      4,
     marginTop:         8,
   },
-  retryText: { fontSize: 13, color: Colors.white, fontWeight: '600' },
+  retryText: { fontFamily: Fonts.semibold, fontSize: 13, color: Colors.white },
 
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  markAllText: { fontSize: 13, fontWeight: '700', color: Colors.white },
+  markAllText: { fontFamily: Fonts.semibold, fontSize: 13, color: Colors.white },
   countBadge: {
-    backgroundColor:   Colors.dangerStrong,
-    borderRadius:      12,
-    minWidth:          24,
-    height:            24,
+    backgroundColor:   Colors.danger,
+    borderRadius:      2,
+    minWidth:          22,
+    height:            22,
     alignItems:        'center',
     justifyContent:    'center',
     paddingHorizontal: 6,
   },
-  countBadgeText: { color: Colors.white, fontWeight: '700', fontSize: 12 },
+  countBadgeText: { fontFamily: Fonts.monoMedium, color: Colors.white, fontSize: 11 },
 
   filterWrapper: {
     backgroundColor: Colors.white,
@@ -509,19 +501,20 @@ const styles = StyleSheet.create({
 
   card: {
     backgroundColor: Colors.white,
-    borderRadius:    12,
-    borderLeftWidth: 4,
+    borderRadius:    3,
+    borderWidth:     1,
+    borderColor:     Colors.border,
+    borderLeftWidth: 3,
     flexDirection:   'row',
     padding:         14,
     gap:             12,
-    ...CardShadow,
   },
   cardAcquitted: { opacity: 0.6 },
 
   iconBox: {
-    width:          40,
-    height:         40,
-    borderRadius:   10,
+    width:          38,
+    height:         38,
+    borderRadius:   3,
     alignItems:     'center',
     justifyContent: 'center',
     flexShrink:     0,
@@ -529,20 +522,20 @@ const styles = StyleSheet.create({
   cardBody:   { flex: 1 },
   cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   cardTopRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  cardType:   { fontSize: 13, fontWeight: '700', color: Colors.textPrimary },
-  cardTime:   { fontSize: 11, color: Colors.textMuted },
-  cardVehicle:{ fontSize: 12, color: Colors.primary, fontWeight: '500', marginTop: 2 },
-  cardValue:  { fontSize: 11, color: Colors.textSecondary, marginTop: 3 },
+  cardType:   { fontFamily: Fonts.semibold, fontSize: 13.5, color: Colors.textPrimary },
+  cardTime:   { fontFamily: Fonts.mono, fontSize: 10, color: Colors.textMuted },
+  cardVehicle:{ fontFamily: Fonts.medium, fontSize: 12, color: Colors.primary, marginTop: 2 },
+  cardValue:  { fontFamily: Fonts.mono, fontSize: 10.5, color: Colors.textSecondary, marginTop: 3 },
 
   acquitBtn: {
     marginTop:   8,
     alignSelf:   'flex-start',
     borderWidth: 1,
-    borderRadius: 6,
+    borderRadius: 3,
     paddingHorizontal: 12,
-    paddingVertical:    4,
+    paddingVertical:    5,
   },
-  acquitBtnText: { fontSize: 12, fontWeight: '600' },
+  acquitBtnText: { fontFamily: Fonts.semibold, fontSize: 12 },
 
   acquittedRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
   acquittedText: { fontSize: 11, color: Colors.successStrong, fontWeight: '600' },

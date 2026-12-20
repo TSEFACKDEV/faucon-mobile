@@ -2,7 +2,7 @@
   "expo": {
     "name": "FAUCON",
     "slug": "faucon",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/logo/falcon-icon.png",
     "ios": {
@@ -24,7 +24,7 @@
       "package": "com.faucon.tracking",
       "adaptiveIcon": {
         "foregroundImage": "./assets/logo/falcon-icon-foreground.png",
-        "backgroundColor": "#002D72"
+        "backgroundColor": "#061A28"
       }
     },
     "plugins": [
@@ -40,7 +40,7 @@
           "image": "./assets/logo/falcon-splash.png",
           "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#002D72"
+          "backgroundColor": "#061A28"
         }
       ],
       "expo-secure-store",
@@ -50,7 +50,7 @@
         "expo-notifications",
         {
           "icon": "./assets/logo/falcon-icon-foreground.png",
-          "color": "#E11D48",
+          "color": "#C9921F",
           "sounds": [
             "./assets/sounds/alarme.wav"
           ]
