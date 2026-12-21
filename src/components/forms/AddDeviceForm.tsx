@@ -114,7 +114,7 @@ export default function AddDeviceForm({
 const styles = StyleSheet.create({
   title: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
     color: Colors.textMuted,
     letterSpacing: 0.8,
     marginLeft: 2,

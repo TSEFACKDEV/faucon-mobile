@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
   acquitBtnText: { fontFamily: Fonts.semibold, fontSize: 12 },
 
   acquittedRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
-  acquittedText: { fontSize: 11, color: Colors.successStrong, fontWeight: '600' },
+  acquittedText: { fontSize: 11, color: Colors.successStrong, fontFamily: Fonts.semibold },
 
   unreadDot: {
     width:        8,

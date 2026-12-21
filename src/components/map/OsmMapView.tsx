@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
+import { Fonts } from '../../theme/typography';
 
 export type OsmMarkerPopup = {
   title:              string;
@@ -136,16 +137,16 @@ const buildHtml = () => `
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
   <style>
     :root {
-      --color-primary: #0057FF;
-      --color-primary-light: #EAF1FF;
-      --color-accent: #00C2FF;
-      --color-text: #0B1526;
-      --color-text-secondary: #3D4A61;
-      --color-text-muted: #5A6980;
-      --color-info: #3B7DFF;
-      --color-bg: #F5F8FC;
+      --color-primary: #174A66;
+      --color-primary-light: #E3ECEF;
+      --color-accent: #2C9BA8;
+      --color-text: #0F1E28;
+      --color-text-secondary: #3A4750;
+      --color-text-muted: #5D6A74;
+      --color-info: #2C7FA0;
+      --color-bg: #F4F2EC;
     }
-    html, body, #map { height: 100%; margin: 0; padding: 0; background: #eee; }
+    html, body, #map { height: 100%; margin: 0; padding: 0; background: #F4F2EC; }
     .leaflet-tile-pane   { z-index: 200; }
     .leaflet-overlay-pane{ z-index: 400; }
     .leaflet-marker-pane { z-index: 650 !important; }
@@ -206,7 +207,7 @@ const buildHtml = () => `
     }
     .veh-label {
       margin-top: 4px; font-size: 9px; font-weight: 700;
-      background: #fff; padding: 3px 8px; border-radius: 999px;
+      background: #fff; padding: 3px 8px; border-radius: 3px;
       border-width: 1px; border-style: solid;
       white-space: nowrap;
     }
@@ -242,15 +243,16 @@ const buildHtml = () => `
     .map-attribution {
       position: absolute; bottom: 4px; right: 6px; z-index: 750;
       font-family: -apple-system, Roboto, sans-serif;
-      font-size: 9px; color: rgba(0,0,0,0.6);
-      background: rgba(255,255,255,0.65);
-      padding: 1px 6px; border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px; color: rgba(15,30,40,0.65);
+      background: rgba(244,242,236,0.85);
+      padding: 1px 6px; border-radius: 2px;
       pointer-events: none;
     }
 
     /* Popup FAUCON */
     .leaflet-popup-content-wrapper {
-      padding: 0; border-radius: 16px; overflow: hidden;
+      padding: 0; border-radius: 4px; overflow: hidden;
       box-shadow: 0 6px 20px rgba(0,0,0,0.14);
     }
     .leaflet-popup-content { margin: 0; width: 250px !important; }
@@ -261,7 +263,7 @@ const buildHtml = () => `
       background: var(--color-primary); padding: 10px 12px;
     }
     .pop-title { color: #fff; font-size: 13px; font-weight: 700; }
-    .pop-status { font-size: 10px; font-weight: 700; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 8px; }
+    .pop-status { font-size: 10px; font-weight: 700; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 2px; }
     .pop-body { padding: 10px 12px; }
 
     /* Ligne d'info : horodatage à gauche, connexion + jauge batterie à droite */
@@ -278,7 +280,7 @@ const buildHtml = () => `
     .pop-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;
     }
-    .pop-stat { background: var(--color-bg); border-radius: 8px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; }
+    .pop-stat { background: var(--color-bg); border-radius: 3px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; }
     .pop-stat-icon { flex-shrink: 0; color: var(--color-text-muted); }
     .pop-stat-label { font-size: 9px; color: var(--color-text-muted); text-transform: uppercase; }
     .pop-stat-value { font-size: 12px; font-weight: 700; color: var(--color-text); }
@@ -291,7 +293,7 @@ const buildHtml = () => `
     .pop-actions { display: flex; gap: 8px; }
     .pop-btn {
       flex: 1; text-align: center; font-size: 12px; font-weight: 700;
-      padding: 8px; border-radius: 8px; border: 1.5px solid var(--color-primary); color: var(--color-primary);
+      padding: 8px; border-radius: 3px; border: 1.5px solid var(--color-primary); color: var(--color-primary);
     }
     .pop-btn-primary { background: var(--color-primary); color: #fff; }
   </style>
@@ -336,9 +338,9 @@ const buildHtml = () => `
     };
 
     var THEME = {
-      primary: '#0057FF', primaryLight: '#EAF1FF', accent: '#00C2FF', textPrimary: '#0B1526',
-      textSecondary: '#3D4A61', textMuted: '#5A6980', info: '#3B7DFF',
-      success: '#22C55E', bg: '#F5F8FC'
+      primary: '#174A66', primaryLight: '#E3ECEF', accent: '#2C9BA8', textPrimary: '#0F1E28',
+      textSecondary: '#3A4750', textMuted: '#5D6A74', info: '#2C7FA0',
+      success: '#1D8A5B', bg: '#F4F2EC'
     };
 
     function applyLabels(labels) {
@@ -1095,15 +1097,15 @@ const styles = StyleSheet.create({
     flexDirection:   'row',
     alignItems:      'center',
     gap:             8,
-    backgroundColor: 'rgba(220,38,38,0.92)',
+    backgroundColor: 'rgba(192,57,43,0.96)',
     paddingHorizontal: 14,
     paddingVertical:   10,
   },
   errorText: {
     flex:      1,
     color:     '#fff',
+    fontFamily: Fonts.semibold,
     fontSize:  12,
-    fontWeight: '600',
   },
   controls: {
     position: 'absolute',
@@ -1112,7 +1114,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   zoomStack: {
-    backgroundColor: 'rgba(0,45,114,0.80)', // Colors.primaryDark, translucide — cohérent avec la marque
+    backgroundColor: 'rgba(6,26,40,0.88)', // marine profond translucide
     borderRadius: 4,
     padding: 6,
     alignItems: 'center',
@@ -1120,7 +1122,7 @@ const styles = StyleSheet.create({
   zoomBtn: {
     width: 40,
     height: 40,
-    borderRadius: 8,
+    borderRadius: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1133,8 +1135,8 @@ const styles = StyleSheet.create({
   roundBtn: {
     width:           44,
     height:          44,
-    borderRadius:    22,
-    backgroundColor: 'rgba(0,45,114,0.85)', // Colors.primaryDark, translucide
+    borderRadius:    4,
+    backgroundColor: 'rgba(6,26,40,0.88)', // marine profond translucide
     alignItems:      'center',
     justifyContent:  'center',
     shadowColor:     '#000',
@@ -1149,7 +1151,9 @@ const styles = StyleSheet.create({
   },
   groupedStack: {
     backgroundColor: Colors.white,
-    borderRadius:    22,
+    borderRadius:    4,
+    borderWidth:     1,
+    borderColor:     Colors.border,
     overflow:        'hidden',
     shadowColor:     '#000',
     shadowOpacity:   0.12,

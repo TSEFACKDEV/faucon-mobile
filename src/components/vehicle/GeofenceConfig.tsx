@@ -1,3 +1,4 @@
+import { Fonts } from '../../theme/typography';
 import {
   View, Text, StyleSheet,
   TextInput,
@@ -170,7 +171,7 @@ export default function GeofenceConfig({
 
 const styles = StyleSheet.create({
   container: { gap: 16 },
-  title:     { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  title:     { fontSize: 16, fontFamily: Fonts.bold, color: Colors.textPrimary },
   sub:       { fontSize: 13, color: Colors.textSecondary, lineHeight: 19 },
 
   mapWrapper: {
@@ -189,10 +190,10 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     ...CardShadow,
   },
-  hintText: { fontSize: 11, color: Colors.primary, fontWeight: '600' },
+  hintText: { fontSize: 11, color: Colors.primary, fontFamily: Fonts.semibold },
 
   field:      { gap: 6 },
-  fieldLabel: { fontSize: 12, color: Colors.textMuted, fontWeight: '600', textTransform: 'uppercase' },
+  fieldLabel: { fontSize: 12, color: Colors.textMuted, fontFamily: Fonts.semibold, textTransform: 'uppercase' },
   inputBox: {
     flexDirection:   'row',
     alignItems:      'center',
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 14, color: Colors.textPrimary },
 
   rayonDisplay: { alignItems: 'center', paddingVertical: 8 },
-  rayonValue:   { fontSize: 32, fontWeight: '700', color: Colors.primary, fontVariant: ['tabular-nums'] },
+  rayonValue:   { fontSize: 32, fontFamily: Fonts.bold, color: Colors.primary, fontVariant: ['tabular-nums'] },
 
   presets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   preset: {

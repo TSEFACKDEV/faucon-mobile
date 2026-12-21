@@ -1,3 +1,4 @@
+import { Fonts } from '../../theme/typography';
 import { useEffect, useRef } from 'react';
 import {
   Animated,
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
     marginTop: 30,
     color: Colors.white,
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 2.2,
   },
   vehicle: {
@@ -203,14 +204,14 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontSize: 32,
     lineHeight: 36,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     textAlign: 'center',
   },
   time: {
     marginTop: 10,
     color: 'rgba(255,255,255,0.82)',
     fontSize: 14.5,
-    fontWeight: '500',
+    fontFamily: Fonts.medium,
     textAlign: 'center',
   },
 
@@ -226,7 +227,7 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontSize: 14.5,
     lineHeight: 21,
-    fontWeight: '500',
+    fontFamily: Fonts.medium,
     textAlign: 'center',
   },
 
@@ -241,7 +242,7 @@ const styles = StyleSheet.create({
   stopText: {
     color: Colors.dangerStrong,
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: Fonts.extrabold,
     letterSpacing: 0.6,
   },
 
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ackText: { color: Colors.white, fontSize: 14.5, fontWeight: '700' },
+  ackText: { color: Colors.white, fontSize: 14.5, fontFamily: Fonts.bold },
 
   hint: {
     marginTop: 10,

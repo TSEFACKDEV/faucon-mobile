@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical:   4,
   },
-  coordText:  { fontSize: 10, color: Colors.primary, fontWeight: '500' },
+  coordText:  { fontSize: 10, color: Colors.primary, fontFamily: Fonts.medium },
   updateText: {
     fontFamily:      Fonts.mono,
     fontSize:        9.5,

@@ -1,3 +1,4 @@
+import { Fonts } from '../../theme/typography';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -239,7 +240,7 @@ export default function RemoteActions({ vehiculeId }: Props) {
 
 const styles = StyleSheet.create({
   container:    { gap: 16 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  sectionTitle: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.textPrimary },
   sectionSub:   { fontSize: 13, color: Colors.textSecondary, lineHeight: 19 },
 
   card: {
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
   iconBoxGold:   { backgroundColor: Colors.gold50 },
   iconBoxDanger: { backgroundColor: Colors.dangerStrong + '18' },
 
-  cardLabel:       { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, marginBottom: 2 },
+  cardLabel:       { fontSize: 14, fontFamily: Fonts.bold, color: Colors.textPrimary, marginBottom: 2 },
   cardLabelDanger: { color: Colors.dangerStrong },
   cardDesc:        { fontSize: 12, color: Colors.textSecondary, lineHeight: 17 },
 });

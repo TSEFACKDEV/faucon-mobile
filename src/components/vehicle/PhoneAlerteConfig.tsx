@@ -1,3 +1,4 @@
+import { Fonts } from '../../theme/typography';
 import { View, Text, StyleSheet, TextInput } from 'react-native';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -74,7 +75,7 @@ export default function PhoneAlerteConfig({ vehiculeId, current, onUpdated }: Pr
 
 const styles = StyleSheet.create({
   container:    { gap: 12 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  sectionTitle: { fontSize: 16, fontFamily: Fonts.bold, color: Colors.textPrimary },
   sectionSub:   { fontSize: 13, color: Colors.textSecondary, lineHeight: 19 },
 
   inputBox: {

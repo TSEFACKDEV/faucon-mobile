@@ -1,3 +1,4 @@
+import { Fonts } from '../../theme/typography';
 import {
   View, Text, StyleSheet,
   TextInput,
@@ -162,7 +163,7 @@ export default function SpeedLimitConfig({ vehiculeId, current, onUpdated }: Pro
 
 const styles = StyleSheet.create({
   container: { gap: 16 },
-  title:     { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  title:     { fontSize: 16, fontFamily: Fonts.bold, color: Colors.textPrimary },
   sub:       { fontSize: 13, color: Colors.textSecondary, lineHeight: 19 },
 
   seuilCard: {
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
     padding:    20,
   },
   seuilDisplay: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
-  seuilValue:   { fontSize: 56, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  seuilValue:   { fontSize: 56, fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] },
   seuilUnit:    { fontSize: 18, color: Colors.textMuted, marginBottom: 8 },
 
   seuilBar: {
@@ -206,10 +207,10 @@ const styles = StyleSheet.create({
     gap:             6,
     height:          44,
   },
-  input:     { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, minWidth: 48, textAlign: 'center' },
+  input:     { fontSize: 18, fontFamily: Fonts.bold, color: Colors.textPrimary, minWidth: 48, textAlign: 'center' },
   inputUnit: { fontSize: 13, color: Colors.textMuted },
 
-  presetsTitle: { fontSize: 12, color: Colors.textMuted, fontWeight: '600', textTransform: 'uppercase' },
+  presetsTitle: { fontSize: 12, color: Colors.textMuted, fontFamily: Fonts.semibold, textTransform: 'uppercase' },
   presets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   preset: {
     flex:      1,

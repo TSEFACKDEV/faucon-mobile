@@ -696,10 +696,9 @@ const styles = StyleSheet.create({
   },
   mapOptionsTitle: {
     fontSize:     18,
-    fontWeight:   '700',
+    fontFamily: Fonts.bold,
     color:        Colors.textPrimary,
     marginBottom: Spacing.lg,
-    fontFamily: Fonts.bold,
   },
   optionRow: {
     flexDirection:     'row',
@@ -729,7 +728,7 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     fontSize:   14,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
     color:      Colors.textPrimary,
   },
   optionSubtitle: {
@@ -755,7 +754,7 @@ const styles = StyleSheet.create({
   },
   deviceModalTitle: {
     fontSize:     15,
-    fontWeight:   '700',
+    fontFamily: Fonts.bold,
     color:        Colors.textPrimary,
     marginBottom: 10,
   },
@@ -778,7 +777,7 @@ const styles = StyleSheet.create({
   },
   deviceRowName: {
     fontSize:   14,
-    fontWeight: '600',
+    fontFamily: Fonts.semibold,
     color:      Colors.textPrimary,
   },
   deviceRowMeta: {

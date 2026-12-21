@@ -375,7 +375,7 @@ const StatBox = ({ label, value }: { label: string; value: string }) => (
 
 const statStyles = StyleSheet.create({
   box:   { flex: 1, alignItems: 'center', gap: 2 },
-  value: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary, fontVariant: ['tabular-nums'] },
+  value: { fontSize: 15, fontFamily: Fonts.bold, color: Colors.textPrimary, fontVariant: ['tabular-nums'] },
   label: { fontSize: 9, color: Colors.textMuted, textTransform: 'uppercase' },
 });
 
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     justifyContent:    'space-between',
   },
   backBtn:     { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: Colors.white },
+  headerTitle: { fontSize: 18, fontFamily: Fonts.bold, color: Colors.white },
 
   dateSelector: {
     flexDirection:   'row',
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     paddingVertical:   8,
     borderRadius:      18,
   },
-  retryText: { fontSize: 13, color: Colors.white, fontWeight: '600' },
+  retryText: { fontSize: 13, color: Colors.white, fontFamily: Fonts.semibold },
 
   controls: {
     backgroundColor: Colors.white,
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     borderRadius:      2,
   },
   speedBtnActive: { backgroundColor: Colors.primary },
-  speedText:      { fontSize: 11, color: Colors.textMuted, fontWeight: '600' },
+  speedText:      { fontSize: 11, color: Colors.textMuted, fontFamily: Fonts.semibold },
   speedTextActive:{ color: Colors.white },
 
   summary: {

@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primaryLight,
   },
   statusBadgeInactive: { backgroundColor: Colors.neutral100 },
-  statusText: { fontSize: 10.5, fontWeight: '700', color: Colors.primary },
+  statusText: { fontSize: 10.5, fontFamily: Fonts.bold, color: Colors.primary },
   statusTextInactive: { color: Colors.textMuted },
   revokeBtn: {
     marginTop: 12,
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingVertical: 6,
   },
-  revokeText: { fontSize: 12.5, fontWeight: '600', color: Colors.danger },
+  revokeText: { fontSize: 12.5, fontFamily: Fonts.semibold, color: Colors.danger },
 
   footnote: {
     fontSize: 11,

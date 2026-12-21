@@ -1,3 +1,4 @@
+import { Fonts } from '../../theme/typography';
 import {
   View, Text, StyleSheet, FlatList,
   TouchableOpacity, ActivityIndicator,
@@ -165,8 +166,8 @@ const styles = StyleSheet.create({
     minWidth:          48,
   },
   dayChipActive:     { borderColor: Colors.primary, backgroundColor: Colors.primary },
-  dayChipDay:        { fontSize: 10, color: Colors.textMuted, fontWeight: '500' },
-  dayChipNum:        { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  dayChipDay:        { fontSize: 10, color: Colors.textMuted, fontFamily: Fonts.medium },
+  dayChipNum:        { fontSize: 16, fontFamily: Fonts.bold, color: Colors.textPrimary },
   dayChipTextActive: { color: Colors.white },
 
   statsGrid: { flexDirection: 'row', gap: 8 },
@@ -178,7 +179,7 @@ const styles = StyleSheet.create({
     alignItems:      'center',
     gap:             4,
   },
-  tileValue: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  tileValue: { fontSize: 15, fontFamily: Fonts.bold, fontVariant: ['tabular-nums'] },
   tileLabel: { fontSize: 9, color: Colors.textMuted, textTransform: 'uppercase' },
 
   alarmStrip: {
@@ -189,7 +190,7 @@ const styles = StyleSheet.create({
     borderRadius:    8,
     padding:         10,
   },
-  alarmStripText: { fontSize: 12, color: Colors.dangerStrong, fontWeight: '600' },
+  alarmStripText: { fontSize: 12, color: Colors.dangerStrong, fontFamily: Fonts.semibold },
   okStrip: {
     flexDirection:   'row',
     alignItems:      'center',
@@ -198,7 +199,7 @@ const styles = StyleSheet.create({
     borderRadius:    8,
     padding:         10,
   },
-  okStripText: { fontSize: 12, color: Colors.successStrong, fontWeight: '600' },
+  okStripText: { fontSize: 12, color: Colors.successStrong, fontFamily: Fonts.semibold },
 
   empty:     { alignItems: 'center', paddingVertical: 40, gap: 10 },
   emptyText: { fontSize: 13, color: Colors.textMuted, textAlign: 'center', paddingHorizontal: 24 },

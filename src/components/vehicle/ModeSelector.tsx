@@ -1,3 +1,4 @@
+import { Fonts } from '../../theme/typography';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -328,7 +329,7 @@ export default function ModeSelector({ vehiculeId, currentMode, onUpdated }: Pro
 
 const styles = StyleSheet.create({
   container:   { gap: 16 },
-  sectionTitle:{ fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  sectionTitle:{ fontSize: 16, fontFamily: Fonts.bold, color: Colors.textPrimary },
   sectionSub:  { fontSize: 13, color: Colors.textSecondary, lineHeight: 19 },
 
   // Bandeau « mode réellement appliqué par le traceur » — l'info la plus
@@ -346,9 +347,9 @@ const styles = StyleSheet.create({
     borderColor:       Colors.primary + '33',
   },
   currentBarLeft:  { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  currentBarLabel: { fontSize: 12, fontWeight: '600', color: Colors.textSecondary, flexShrink: 1 },
+  currentBarLabel: { fontSize: 12, fontFamily: Fonts.semibold, color: Colors.textSecondary, flexShrink: 1 },
   currentBarRight: { alignItems: 'flex-end', marginLeft: 8 },
-  currentBarValue: { fontSize: 15, fontWeight: '800', color: Colors.primary },
+  currentBarValue: { fontSize: 15, fontFamily: Fonts.extrabold, color: Colors.primary },
   currentBarTime:  { fontSize: 10, color: Colors.textMuted, marginTop: 1 },
 
   // Bouton de lecture du mode réel chez le traceur.
@@ -364,7 +365,7 @@ const styles = StyleSheet.create({
     borderColor:       Colors.primary,
   },
   checkBtnBusy: { opacity: 0.6 },
-  checkBtnText: { fontSize: 13, fontWeight: '700', color: Colors.primary },
+  checkBtnText: { fontSize: 13, fontFamily: Fonts.bold, color: Colors.primary },
 
   cards: { gap: 12 },
   card: {
@@ -394,7 +395,7 @@ const styles = StyleSheet.create({
   },
   iconBoxActive: { backgroundColor: 'rgba(255,255,255,0.2)' },
 
-  modeLabel:       { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  modeLabel:       { fontSize: 16, fontFamily: Fonts.bold, color: Colors.textPrimary },
   modeLabelActive: { color: Colors.white },
   modeDesc:        { fontSize: 13, color: Colors.textSecondary },
   modeDescActive:  { color: 'rgba(255,255,255,0.85)' },
