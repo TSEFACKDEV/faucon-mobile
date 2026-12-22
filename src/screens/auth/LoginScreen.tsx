@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import * as Yup from 'yup';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -28,6 +28,11 @@ export default function LoginScreen() {
   const [values, setValues] = useState<LoginValues>(initialValues);
   const [errors, setErrors] = useState<Partial<LoginValues>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  // Les messages de validation sont figés dans la langue au moment du
+  // clic : un changement de langue en cours de saisie ne doit pas laisser
+  // des erreurs dans l'ancienne langue sous des libellés traduits.
+  useEffect(() => { setErrors({}); }, [language]);
 
   const setField = (name: keyof LoginValues) => (text: string) => {
     setValues((v) => ({ ...v, [name]: text }));

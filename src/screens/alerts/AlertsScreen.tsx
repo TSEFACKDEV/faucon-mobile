@@ -394,6 +394,7 @@ export default function AlertsScreen() {
                 <View style={styles.cardTopRow}>
                   <Text style={styles.cardType}>{tr(config.label, config.labelEn)}</Text>
                   <View style={styles.cardTopRight}>
+                    {!item.estAcquittee && <UnreadDot color={config.color} />}
                     <Text style={styles.cardTime}>
                       {formatTime(item.horodatage)}
                     </Text>
@@ -451,8 +452,6 @@ export default function AlertsScreen() {
                 )}
               </View>
 
-              {/* Pulse non lu */}
-              {!item.estAcquittee && <UnreadDot color={config.color} />}
             </View>
           );
         }}
@@ -541,12 +540,9 @@ const styles = StyleSheet.create({
   acquittedText: { fontSize: 11, color: Colors.successStrong, fontFamily: Fonts.semibold },
 
   unreadDot: {
-    width:        8,
-    height:       8,
-    borderRadius: 4,
-    position:     'absolute',
-    top:          10,
-    right:        10,
+    width:        6,
+    height:       6,
+    borderRadius: 3,
   },
 
 });

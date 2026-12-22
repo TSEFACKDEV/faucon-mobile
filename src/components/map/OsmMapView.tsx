@@ -88,6 +88,14 @@ type Props = {
   floatingControls?: {
     onOpenMapOptions: () => void;
   };
+  // Distance du bas pour la colonne zoom par défaut. Permet aux petites
+  // cartes (Détail véhicule, 180 px de haut) de garder les boutons dans
+  // leurs limites au lieu de les faire déborder sous l'en-tête.
+  zoomControlsBottom?: number;
+  // Hauteur (en px CSS WebView) occupée par l'en-tête natif au-dessus de la
+  // carte : sert à garantir que la popup d'un marqueur reste entièrement
+  // visible et n'est pas recouverte par cet en-tête.
+  popupSafeTop?: number;
 };
 
 export type OsmMapViewHandle = {
@@ -260,7 +268,16 @@ const buildHtml = () => `
     .pop-card { font-family: -apple-system, Roboto, sans-serif; }
     .pop-header {
       display: flex; align-items: center; justify-content: space-between;
-      background: var(--color-primary); padding: 10px 12px;
+      gap: 8px;
+      background: var(--color-primary); padding: 10px 34px 10px 12px;
+    }
+    /* Croix de fermeture Leaflet : réservée dans le padding droit de
+       l'en-tête pour ne jamais recouvrir le badge de statut. */
+    .leaflet-popup-close-button {
+      top: 10px !important; right: 8px !important;
+      width: 22px; height: 22px;
+      font-size: 20px !important; line-height: 20px !important;
+      color: rgba(255,255,255,0.85) !important;
     }
     .pop-title { color: #fff; font-size: 13px; font-weight: 700; }
     .pop-status { font-size: 10px; font-weight: 700; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 2px; }
@@ -343,6 +360,10 @@ const buildHtml = () => `
       success: '#1D8A5B', bg: '#F4F2EC'
     };
 
+    // Hauteur de l'en-tête natif recouvrant la carte (px CSS) — mise à jour
+    // par le parent via 'setPopupSafeArea'.
+    var POPUP_SAFE_TOP = 96;
+
     function applyLabels(labels) {
       if (labels) Object.assign(LABELS, labels);
     }
@@ -371,6 +392,30 @@ const buildHtml = () => `
       maxZoom: 20,
       zoomSnap: 0.5,
       zoomDelta: 0.5,
+    });
+    // L'en-tête natif recouvre la WebView plein écran : après l'ouverture
+    // d'une popup (et la fin de sa transition), on s'assure qu'elle est
+    // entièrement visible en décalant la carte si nécessaire.
+    var lastPopupEl = null;
+    function ensurePopupVisible() {
+      if (!lastPopupEl || !map) return;
+      try {
+        var r = lastPopupEl.getBoundingClientRect();
+        var safeTop = POPUP_SAFE_TOP + 8;
+        var safeBottom = window.innerHeight - 16;
+        var dy = 0;
+        if (r.top < safeTop) dy = safeTop - r.top;
+        else if (r.bottom > safeBottom) dy = safeBottom - r.bottom;
+        if (Math.abs(dy) > 1) {
+          var c = map.latLngToContainerPoint(map.getCenter());
+          var target = map.containerPointToLatLng(L.point(c.x, c.y - dy));
+          map.panTo(target, { animate: true, duration: 0.25 });
+        }
+      } catch (e) {}
+    }
+    map.on('popupopen', function (e) {
+      lastPopupEl = e.popup && e.popup.getElement ? e.popup.getElement() : null;
+      setTimeout(ensurePopupVisible, 360);
     });
     var tileLayer = null;
     var markersById = {};
@@ -580,8 +625,8 @@ const buildHtml = () => `
           // Marge de recentrage auto généreuse en bas : la popup ne doit
           // jamais se retrouver masquée par la barre d'actions flottante
           // native (hors du monde Leaflet, qui l'ignorerait sinon).
-          autoPanPaddingTopLeft: [16, 90],
-          autoPanPaddingBottomRight: [16, 160],
+          autoPanPaddingTopLeft: [16, POPUP_SAFE_TOP + 8],
+          autoPanPaddingBottomRight: [16, 24],
         };
         if (existing) {
           animateMarkerTo(existing, m.latitude, m.longitude, 700);
@@ -796,9 +841,29 @@ const buildHtml = () => `
               hasView = true;
             }
           }
+        } else if (data.type === 'setPopupSafeArea') {
+          if (typeof data.top === 'number') {
+            POPUP_SAFE_TOP = data.top;
+            Object.keys(markersById).forEach(function (id) {
+              var p = markersById[id].getPopup && markersById[id].getPopup();
+              if (p && p.options) {
+                p.options.autoPanPaddingTopLeft = [16, POPUP_SAFE_TOP + 8];
+              }
+            });
+          }
         } else if (data.type === 'openPopup') {
           var mk = markersById[data.id];
-          if (mk) mk.openPopup();
+          if (mk) {
+            // L'en-tête natif recouvre la WebView plein écran : on cale le
+            // padding haut d'autoPan sur sa hauteur réelle pour que Leaflet
+            // recentre la carte et laisse la popup entièrement visible.
+            var pop = mk.getPopup && mk.getPopup();
+            if (pop && pop.options) {
+              pop.options.autoPanPaddingTopLeft = [16, POPUP_SAFE_TOP + 8];
+              pop.options.autoPanPaddingBottomRight = [16, 24];
+            }
+            mk.openPopup();
+          }
         } else if (data.type === 'radarPing') {
           if (data.center && isValidLatLng(data.center.latitude, data.center.longitude)) radarPing(data.center);
         }
@@ -824,7 +889,7 @@ const buildHtml = () => `
 `;
 
 const OsmMapView = forwardRef<OsmMapViewHandle, Props>(function OsmMapView(
-  { style, initialRegion, tileUrlTemplate, attribution, markers, polylines, editableCircle, onMarkerPress, onPopupAction, onCircleChange, selectedId, floatingControls },
+  { style, initialRegion, tileUrlTemplate, attribution, markers, polylines, editableCircle, onMarkerPress, onPopupAction, onCircleChange, selectedId, floatingControls, zoomControlsBottom = 110, popupSafeTop = 96 },
   ref
 ) {
   const { tr } = useI18n();
@@ -992,6 +1057,12 @@ const OsmMapView = forwardRef<OsmMapViewHandle, Props>(function OsmMapView(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isReady, labels]);
 
+  // Transmet la hauteur de l'en-tête natif pour le placement des popups.
+  useEffect(() => {
+    if (isReady) post({ type: 'setPopupSafeArea', top: popupSafeTop });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReady, popupSafeTop]);
+
   // Met à jour les marqueurs à chaque changement (positions live, alarmes, sélection...)
   useEffect(() => {
     if (isReady) {
@@ -1066,7 +1137,7 @@ const OsmMapView = forwardRef<OsmMapViewHandle, Props>(function OsmMapView(
       ) : (
         // Comportement historique, strictement inchangé — Détail véhicule,
         // Playback et Zone de sécurité n'utilisent pas `floatingControls`.
-        <View style={styles.controls} pointerEvents="box-none">
+        <View style={[styles.controls, { bottom: zoomControlsBottom }]} pointerEvents="box-none">
           <View style={styles.zoomStack}>
             <TouchableOpacity style={styles.zoomBtn} onPress={() => post({ type: 'zoomIn' })}>
               <Ionicons name="add" size={20} color="#fff" />
@@ -1110,7 +1181,6 @@ const styles = StyleSheet.create({
   controls: {
     position: 'absolute',
     right: 12,
-    bottom: 110,
     alignItems: 'center',
   },
   zoomStack: {

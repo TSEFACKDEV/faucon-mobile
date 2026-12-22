@@ -194,6 +194,15 @@ export default function DashboardScreen() {
   // retapant le dispositif déjà suivi, sans dépendre de `selectedId` seul
   // (qui, lui, ne change pas dans ce cas).
   const [focusRequest, setFocusRequest] = useState(0);
+  // Hauteur réelle de l'en-tête (px physiques) pour que la popup Leaflet ne
+  // passe jamais dessous, quel que soit l'appareil ou la taille de police.
+  const [topbarHeight, setTopbarHeight] = useState(0);
+  // Un tap direct sur un marqueur ne doit pas recentrer la carte après
+  // l'ouverture de la popup : sinon Leaflet ouvre la popup, puis
+  // l'animation de centrage ramène le marqueur au milieu et coupe la
+  // popup en haut de l'écran. Le recentrage reste utilisé pour les
+  // sélections explicites (menu dispositifs, focus depuis un autre onglet).
+  const skipCenterRef = useRef(false);
 
   const activeMapStyle = MAP_STYLES.find(s => s.id === mapStyleId) ?? MAP_STYLES[0];
   const activeMapRef = mapRef;
@@ -205,6 +214,10 @@ export default function DashboardScreen() {
   // deux appels à `animateToCoordinate` se marchaient dessus (la carte
   // semblait "se réinitialiser" à chaque tap).
   useEffect(() => {
+    if (skipCenterRef.current) {
+      skipCenterRef.current = false;
+      return;
+    }
     if (!selectedId || !activeMapRef.current) return;
     const pos = livePositions[selectedId];
     if (!pos) return;
@@ -232,7 +245,8 @@ export default function DashboardScreen() {
     mapRef.current?.scan();
   };
 
-  const handleMarkerPress = (vehicleId: string) => {
+  const handleMarkerPress = (vehicleId: string, center = false) => {
+    skipCenterRef.current = !center;
     setSelectedId(vehicleId);
     // Déclenche l'effet de centrage ci-dessus même si `vehicleId` est déjà le
     // dispositif suivi (selectedId ne changerait alors pas tout seul).
@@ -240,7 +254,7 @@ export default function DashboardScreen() {
     // La popup ne peut s'ouvrir qu'une fois le marqueur du véhicule sélectionné
     // resynchronisé avec ses données (voir mapMarkers) — un court délai suffit
     // pour laisser le message "updateMarkers" atteindre la WebView avant "openPopup".
-    setTimeout(() => activeMapRef.current?.openPopup(vehicleId), 150);
+    setTimeout(() => activeMapRef.current?.openPopup(vehicleId), center ? 700 : 150);
   };
 
   const handlePopupAction = (action: string, vehicleId: string) => {
@@ -277,7 +291,7 @@ export default function DashboardScreen() {
   // Un autre onglet (ex: Dispositifs → "Position") a demandé le focus sur un véhicule précis.
   useEffect(() => {
     if (storeSelectedId && vehicles.some(v => v.id === storeSelectedId)) {
-      handleMarkerPress(storeSelectedId);
+      handleMarkerPress(storeSelectedId, true);
       setStoreSelectedId(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -303,15 +317,19 @@ export default function DashboardScreen() {
         attribution={activeMapStyle.attribution}
         markers={markersWithUser}
         selectedId={selectedId ?? undefined}
-        onMarkerPress={handleMarkerPress}
+        onMarkerPress={(id) => handleMarkerPress(id, false)}
         onPopupAction={handlePopupAction}
         floatingControls={{
           onOpenMapOptions: () => setMapOptionsOpen(true),
         }}
+        popupSafeTop={topbarHeight > 0 ? Math.ceil(topbarHeight) : undefined}
       />
 
       {/* ── TOPBAR ── */}
-      <View style={[styles.topbar, { paddingTop: insets.top + Spacing.sm }]}>
+      <View
+        style={[styles.topbar, { paddingTop: insets.top + Spacing.sm }]}
+        onLayout={(e) => setTopbarHeight(e.nativeEvent.layout.height)}
+      >
         <View style={styles.topbarRow}>
           <Logo tone="white" size={20} showWordmark={false} />
 
@@ -380,7 +398,7 @@ export default function DashboardScreen() {
                   <TouchableOpacity
                     key={v.id}
                     style={[styles.deviceRow, isSelected && styles.deviceRowSelected]}
-                    onPress={() => { handleMarkerPress(v.id); setDeviceMenuOpen(false); }}
+                    onPress={() => { handleMarkerPress(v.id, true); setDeviceMenuOpen(false); }}
                   >
                     <View style={[
                       styles.deviceRowDot,
@@ -646,9 +664,9 @@ const styles = StyleSheet.create({
   // BANNIÈRE LOCALISATION
   locationBanner: {
     position:        'absolute',
-    // Sous les contrôles de carte (calques/zoom) : la bannière ne doit
-    // jamais intercepter les taps sur les boutons + / -.
-    top:             168,
+    // En bas de la carte : ne masque ni les contrôles de carte ni la popup
+    // d'un marqueur (qui s'ouvre au-dessus de celui-ci).
+    bottom:          16,
     left:            16,
     right:           16,
     flexDirection:   'row',

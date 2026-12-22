@@ -279,6 +279,7 @@ export default function VehicleDetailScreen() {
               longitudeDelta: 0.02,
             }}
             tileUrlTemplate={MAPTILER_TILE_URL}
+            zoomControlsBottom={44}
             markers={[{
               id: vehicle.id,
               latitude: livePos.latitude,

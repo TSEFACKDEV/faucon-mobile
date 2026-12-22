@@ -383,6 +383,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.offWhite },
 
   header: {
+    backgroundColor:   Colors.darkSurface,
     paddingBottom:     14,
     paddingHorizontal: 16,
     flexDirection:     'row',
